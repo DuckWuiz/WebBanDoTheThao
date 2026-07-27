@@ -1,0 +1,55 @@
+@if (TempData["Error"] != null)
+{
+    <div id="alert-error" class="alert alert-danger" style="margin-bottom:10px;position:fixed;top:80px;right:30px;z-index:9999;min-width:200px;max-width:400px;">@TempData["Error"]</div>
+    <script>
+        $(document).ready(function () {
+            setTimeout(function () {
+                $('#alert-error').fadeOut(400);
+            }, 3000);
+            @if (TempData["OpenRegisterModal"] != null)
+            {
+                <text>
+                $('#myModal4').modal('show');
+                </text>
+            }
+        });
+    </script>
+}
+@if (ViewBag.Error != null)
+{
+    <div id="alert-error" class="alert alert-danger" style="margin-bottom:10px;position:fixed;top:80px;right:30px;z-index:9999;min-width:200px;max-width:400px;">@ViewBag.Error</div>
+    <script>
+        $(document).ready(function () {
+            setTimeout(function () {
+                $('#alert-error').fadeOut(400);
+            }, 3000);
+        });
+    </script>
+}
+<style>
+    #floating-chat-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9999;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 56px;
+        height: 56px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        font-size: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    #floating-chat-btn:hover {
+        background: #0056b3;
+    }
+</style>
+<button id="floating-chat-btn" title="Chat với admin" onclick="window.open('/Chat','_blank')">
+    <span class="glyphicon glyphicon-comment"></span>
+</button>

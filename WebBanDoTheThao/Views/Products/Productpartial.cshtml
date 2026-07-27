@@ -1,0 +1,311 @@
+﻿@using WebBanDoTheThao.Models;
+
+@{ 
+    WebBanDoTheThaoEntities db = new WebBanDoTheThaoEntities();
+    List<sanpham> latestProducts = ViewBag.NewestProductsHome as List<sanpham>;
+    if (latestProducts == null || !latestProducts.Any())
+    {
+        latestProducts = db.sanphams
+            .Where(n => (n.DaXoa == false || n.DaXoa == null)
+                && ((n.SanPham_ChiTiet.Any() && n.SanPham_ChiTiet.Any(v => (v.SoLuong ?? 0) > 0))
+                    || (!n.SanPham_ChiTiet.Any() && (n.SoLuong ?? 0) > 0)))
+            .OrderByDescending(n => n.MaSanPham)
+            .Take(16)
+            .ToList();
+    }
+
+    List<sanpham> favoriteProducts = ViewBag.FavoriteProductsHome as List<sanpham> ?? new List<sanpham>();
+    List<sanpham> recommendedProducts = ViewBag.RecommendedProductsHome as List<sanpham> ?? new List<sanpham>();
+    List<sanpham> buyAgainProducts = ViewBag.BuyAgainProductsHome as List<sanpham> ?? new List<sanpham>();
+
+    var forYouReasonMap = ViewBag.ForYouReasonMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var youMayLikeReasonMap = ViewBag.YouMayLikeReasonMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var buyAgainReasonMap = ViewBag.BuyAgainReasonMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+
+    var latestIds = latestProducts.Select(x => x.MaSanPham).ToHashSet();
+    favoriteProducts = favoriteProducts
+        .Where(x => !latestIds.Contains(x.MaSanPham))
+        .GroupBy(x => x.MaSanPham)
+        .Select(g => g.First())
+        .Take(16)
+        .ToList();
+
+    var forYouIds = favoriteProducts.Select(x => x.MaSanPham).ToHashSet();
+    recommendedProducts = recommendedProducts
+        .Where(x => !latestIds.Contains(x.MaSanPham) && !forYouIds.Contains(x.MaSanPham))
+        .GroupBy(x => x.MaSanPham)
+        .Select(g => g.First())
+        .Take(16)
+        .ToList();
+
+    var youMayLikeIds = recommendedProducts.Select(x => x.MaSanPham).ToHashSet();
+    buyAgainProducts = buyAgainProducts
+        .GroupBy(x => x.MaSanPham)
+        .Select(g => g.First())
+        .Take(16)
+        .ToList();
+
+    if (!favoriteProducts.Any())
+    {
+        favoriteProducts = db.sanphams
+            .Where(n => (n.DaXoa == false || n.DaXoa == null)
+                && !latestIds.Contains(n.MaSanPham)
+                && ((n.SanPham_ChiTiet.Any() && n.SanPham_ChiTiet.Any(v => (v.SoLuong ?? 0) > 0))
+                    || (!n.SanPham_ChiTiet.Any() && (n.SoLuong ?? 0) > 0)))
+            .OrderByDescending(n => n.MaSanPham)
+            .Take(16)
+            .ToList();
+
+        forYouIds = favoriteProducts.Select(x => x.MaSanPham).ToHashSet();
+    }
+
+    if (!recommendedProducts.Any())
+    {
+        recommendedProducts = db.sanphams
+            .Where(n => (n.DaXoa == false || n.DaXoa == null)
+                && !latestIds.Contains(n.MaSanPham)
+                && !forYouIds.Contains(n.MaSanPham)
+                && ((n.SanPham_ChiTiet.Any() && n.SanPham_ChiTiet.Any(v => (v.SoLuong ?? 0) > 0))
+                    || (!n.SanPham_ChiTiet.Any() && (n.SoLuong ?? 0) > 0)))
+            .OrderByDescending(n => n.MaSanPham)
+            .Take(16)
+            .ToList();
+
+        if (!recommendedProducts.Any())
+        {
+            recommendedProducts = db.sanphams
+                .Where(n => (n.DaXoa == false || n.DaXoa == null)
+                    && !latestIds.Contains(n.MaSanPham)
+                    && ((n.SanPham_ChiTiet.Any() && n.SanPham_ChiTiet.Any(v => (v.SoLuong ?? 0) > 0))
+                        || (!n.SanPham_ChiTiet.Any() && (n.SoLuong ?? 0) > 0)))
+                .OrderByDescending(n => n.MaSanPham)
+                .Take(16)
+                .ToList();
+        }
+
+        youMayLikeIds = recommendedProducts.Select(x => x.MaSanPham).ToHashSet();
+    }
+
+    if (!buyAgainProducts.Any())
+    {
+        buyAgainProducts = db.sanphams
+            .Where(n => (n.DaXoa == false || n.DaXoa == null)
+                && ((n.SanPham_ChiTiet.Any() && n.SanPham_ChiTiet.Any(v => (v.SoLuong ?? 0) > 0))
+                    || (!n.SanPham_ChiTiet.Any() && (n.SoLuong ?? 0) > 0)))
+            .OrderByDescending(n => n.MaSanPham)
+            .Take(16)
+            .ToList();
+    }
+}
+<div class="container">
+    <div class="sap_tabs">
+        <div id="horizontalTab" style="display: block; width: 100%; margin: 0px;">
+            <ul class="resp-tabs-list" id="homeProductTabs">
+                <li class="resp-tab-item active resp-tab-active" data-tab="tab_item_0" role="tab"><span>Sản phẩm mới nhất</span></li>
+                <li class="resp-tab-item" data-tab="tab_item_1" role="tab"><span>Dành cho bạn</span></li>
+                <li class="resp-tab-item" data-tab="tab_item_2" role="tab"><span>Bạn có thể thích</span></li>
+                <li class="resp-tab-item" data-tab="tab_item_3" role="tab"><span>Mua lại nhanh</span></li>
+            </ul>
+            <div class="resp-tabs-container">
+                <div id="tab_item_0" class="tab-1 resp-tab-content" style="display:flex;">
+                    @foreach (var item in latestProducts.Take(16))
+                    {
+                        <div class="col-md-3 product-men yes-marg">
+                            <div class="men-pro-item simpleCart_shelfItem">
+                                <div class="men-thumb-item">
+                                    <img src="@Url.Content("~/Content/images/" + item.HinhAnh1)" alt="@item.TenSanPham" class="pro-image-front" style="width:100%">
+                                    <img src="@Url.Content("~/Content/images/" + item.HinhAnh1)" alt="" class="pro-image-back" style="width:100%">
+                                    <div class="men-cart-pro">
+                                        <div class="inner-men-cart-pro">
+                                            <a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})" class="link-product-add-cart">Xem chi tiết</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="item-info-product ">
+                                    <div class="product-badge-reason new-arrival-badge">Sản phẩm mới ra mắt</div>
+                                    <h4><a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})">@item.TenSanPham</a></h4>
+                                    <div class="info-product-price">
+                                        @if (item.GiamGia != null && item.GiamGia > 0)
+                                        {
+                                            var giaGoc = item.DonGia ?? 0;
+                                            var giamGiaHienThi = item.GiamGia.Value > 1 ? item.GiamGia.Value / 100 : item.GiamGia.Value;
+                                            var giaSauGiam = giaGoc * (1 - giamGiaHienThi);
+                                            <span class="item_price" style="color:red; font-weight:bold;">@giaSauGiam.ToString("#,##") VNĐ</span>
+                                            <span class="old_price" style="text-decoration:line-through;color:gray; margin-left:8px;">@giaGoc.ToString("#,##") VNĐ</span>
+                                            <span class="discount_badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;margin-left:8px;">-@((Math.Round(giamGiaHienThi * 100, 0)).ToString("0"))%</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="item_price">@(item.DonGia.HasValue ? item.DonGia.Value.ToString("#,##") + " VNĐ" : "Liên hệ")</span>
+                                        }
+                                    </div>
+                                    <a class="single-item hvr-outline-out addcart" name="@item.MaSanPham">Thêm giỏ hàng</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
+                    <div class="clearfix"></div>
+                </div>
+                <div id="tab_item_1" class="tab-1 resp-tab-content" style="display:none;">
+                    @foreach (var item in favoriteProducts.Take(16))
+                    {
+                        var reasonText = forYouReasonMap.ContainsKey(item.MaSanPham) ? forYouReasonMap[item.MaSanPham] : "Gợi ý theo hành vi của bạn";
+                        <div class="col-md-3 product-men yes-marg">
+                            <div class="men-pro-item simpleCart_shelfItem">
+                                <div class="men-thumb-item">
+                                    <img src="@Url.Content("~/Content/images/"+item.HinhAnh1)" alt="@item.TenSanPham" class="pro-image-front">
+                                    <img src="@Url.Content("~/Content/images/"+item.HinhAnh1)" alt="" class="pro-image-back">
+                                    <div class="men-cart-pro">
+                                        <div class="inner-men-cart-pro">
+                                            <a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})" class="link-product-add-cart">Xem chi tiết</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="item-info-product ">
+                                    <div class="product-badge-reason for-you-badge">@reasonText</div>
+                                    <h4><a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})">@item.TenSanPham</a></h4>
+                                    <div class="info-product-price">
+                                        @if (item.GiamGia != null && item.GiamGia > 0)
+                                        {
+                                            var giaGoc = item.DonGia ?? 0;
+                                            var giamGiaHienThi = item.GiamGia.Value > 1 ? item.GiamGia.Value / 100 : item.GiamGia.Value;
+                                            var giaSauGiam = giaGoc * (1 - giamGiaHienThi);
+                                            <span class="item_price" style="color:red; font-weight:bold;">@giaSauGiam.ToString("#,##") VNĐ</span>
+                                            <span class="old_price" style="text-decoration:line-through;color:gray; margin-left:8px;">@giaGoc.ToString("#,##") VNĐ</span>
+                                            <span class="discount_badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;margin-left:8px;">-@((Math.Round(giamGiaHienThi * 100, 0)).ToString("0"))%</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="item_price">@(item.DonGia.HasValue ? item.DonGia.Value.ToString("#,##") + " VNĐ" : "Liên hệ")</span>
+                                        }
+                                    </div>
+                                    <a class="single-item hvr-outline-out addcart" name="@item.MaSanPham">Thêm giỏ hàng</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="clearfix"></div>
+                </div>
+                <div id="tab_item_2" class="tab-1 resp-tab-content" style="display:none;">
+                    @foreach (var item in recommendedProducts.Take(16))
+                    {
+                        var reasonText = youMayLikeReasonMap.ContainsKey(item.MaSanPham) ? youMayLikeReasonMap[item.MaSanPham] : "Gợi ý theo sản phẩm liên quan";
+                        <div class="col-md-3 product-men yes-marg">
+                            <div class="men-pro-item simpleCart_shelfItem">
+                                <div class="men-thumb-item">
+                                    <img src="@Url.Content("~/Content/images/"+item.HinhAnh1)" alt="@item.TenSanPham" class="pro-image-front">
+                                    <img src="@Url.Content("~/Content/images/"+item.HinhAnh1)" alt="" class="pro-image-back">
+                                    <div class="men-cart-pro">
+                                        <div class="inner-men-cart-pro">
+                                            <a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})"class="link-product-add-cart">Xem chi tiết</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="item-info-product ">
+                                    <div class="product-badge-reason recommended-badge">@reasonText</div>
+                                    <h4><a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})">@item.TenSanPham</a></h4>
+                                    <div class="info-product-price">
+                                        @if (item.GiamGia != null && item.GiamGia > 0)
+                                        {
+                                            var giaGoc = item.DonGia ?? 0;
+                                            var giamGiaHienThi = item.GiamGia.Value > 1 ? item.GiamGia.Value / 100 : item.GiamGia.Value;
+                                            var giaSauGiam = giaGoc * (1 - giamGiaHienThi);
+                                            <span class="item_price" style="color:red; font-weight:bold;">@giaSauGiam.ToString("#,##") VNĐ</span>
+                                            <span class="old_price" style="text-decoration:line-through;color:gray; margin-left:8px;">@giaGoc.ToString("#,##") VNĐ</span>
+                                            <span class="discount_badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;margin-left:8px;">-@((Math.Round(giamGiaHienThi * 100, 0)).ToString("0"))%</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="item_price">@(item.DonGia.HasValue ? item.DonGia.Value.ToString("#,##") + " VNĐ" : "Liên hệ")</span>
+                                        }
+                                    </div>
+                                    <a class="single-item hvr-outline-out addcart" name="@item.MaSanPham">Thêm giỏ hàng</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="clearfix"></div>
+                </div>
+                <div id="tab_item_3" class="tab-1 resp-tab-content" style="display:none;">
+                    @foreach (var item in buyAgainProducts.Take(16))
+                    {
+                        var reasonText = buyAgainReasonMap.ContainsKey(item.MaSanPham) ? buyAgainReasonMap[item.MaSanPham] : "Bạn đã từng mua sản phẩm này";
+                        <div class="col-md-3 product-men yes-marg">
+                            <div class="men-pro-item simpleCart_shelfItem">
+                                <div class="men-thumb-item">
+                                    <img src="@Url.Content("~/Content/images/"+item.HinhAnh1)" alt="@item.TenSanPham" class="pro-image-front">
+                                    <img src="@Url.Content("~/Content/images/"+item.HinhAnh1)" alt="" class="pro-image-back">
+                                    <div class="men-cart-pro">
+                                        <div class="inner-men-cart-pro">
+                                            <a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})"class="link-product-add-cart">Xem chi tiết</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="item-info-product ">
+                                    <div class="product-badge-reason buy-again-badge">@reasonText</div>
+                                    <h4><a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})">@item.TenSanPham</a></h4>
+                                    <div class="info-product-price">
+                                        @if (item.GiamGia != null && item.GiamGia > 0)
+                                        {
+                                            var giaGoc = item.DonGia ?? 0;
+                                            var giamGiaHienThi = item.GiamGia.Value > 1 ? item.GiamGia.Value / 100 : item.GiamGia.Value;
+                                            var giaSauGiam = giaGoc * (1 - giamGiaHienThi);
+                                            <span class="item_price" style="color:red; font-weight:bold;">@giaSauGiam.ToString("#,##") VNĐ</span>
+                                            <span class="old_price" style="text-decoration:line-through;color:gray; margin-left:8px;">@giaGoc.ToString("#,##") VNĐ</span>
+                                            <span class="discount_badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;margin-left:8px;">-@((Math.Round(giamGiaHienThi * 100, 0)).ToString("0"))%</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="item_price">@(item.DonGia.HasValue ? item.DonGia.Value.ToString("#,##") + " VNĐ" : "Liên hệ")</span>
+                                        }
+                                    </div>
+                                    <a class="single-item hvr-outline-out addcart" name="@item.MaSanPham">Thêm giỏ hàng</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="clearfix"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    (function () {
+        var tabRoot = document.getElementById('homeProductTabs');
+        if (!tabRoot) return;
+
+        var tabHeaders = tabRoot.querySelectorAll('.resp-tab-item');
+        var tabContents = document.querySelectorAll('#horizontalTab .resp-tabs-container .resp-tab-content');
+
+        var activateTab = function (tabId) {
+            for (var i = 0; i < tabHeaders.length; i++) {
+                var isActive = tabHeaders[i].getAttribute('data-tab') === tabId;
+                if (isActive) {
+                    tabHeaders[i].classList.add('active');
+                    tabHeaders[i].classList.add('resp-tab-active');
+                } else {
+                    tabHeaders[i].classList.remove('active');
+                    tabHeaders[i].classList.remove('resp-tab-active');
+                }
+            }
+
+            for (var j = 0; j < tabContents.length; j++) {
+                tabContents[j].style.display = (tabContents[j].id === tabId) ? 'flex' : 'none';
+            }
+        };
+
+        for (var k = 0; k < tabHeaders.length; k++) {
+            tabHeaders[k].addEventListener('click', function () {
+                var tabId = this.getAttribute('data-tab');
+                activateTab(tabId);
+            });
+        }
+
+        activateTab('tab_item_0');
+    })();
+</script>
+
+

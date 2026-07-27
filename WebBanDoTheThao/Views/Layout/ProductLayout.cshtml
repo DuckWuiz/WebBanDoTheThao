@@ -1,0 +1,403 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Shop - CNTT</title>
+    <!-- for-mobile-apps -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="keywords" content="Smart Shop - CNTT" />
+    <script type="application/x-javascript">
+        addEventListener("load", function() { setTimeout(hideURLbar, 0); }, false);
+               function hideURLbar(){ window.scrollTo(0,1); } </script>
+    <!-- //for-mobile-apps -->
+    <link href="~/Content/css/bootstrap.css" rel="stylesheet" type="text/css" media="all" />
+    <!-- pignose css -->
+    <link href="~/Content/css/pignose.layerslider.css" rel="stylesheet" type="text/css" media="all" />
+
+    <link rel="stylesheet" href="~/Content/css/flexslider.css" type="text/css" media="screen" />
+    <!-- //pignose css -->
+    <link href="~/Content/css/style.css?v=20260307-2" rel="stylesheet" type="text/css" media="all" />
+    <link href="~/Content/css/toastr.css" rel="stylesheet" />
+    <link href="~/Content/css/dark-mode.css" rel="stylesheet" type="text/css" media="all" />
+    <link href="~/Content/custom-product.css?v=20260614-3" rel="stylesheet" type="text/css" media="all" />
+    <link href="~/Content/css/modern-custom.css" rel="stylesheet" type="text/css" media="all" />
+    <!-- js -->
+    <script type="text/javascript" src="~/Content/js/jquery-2.1.4.min.js"></script>
+    <!-- //js -->
+    <!-- cart -->
+    <script src="~/Content/js/simpleCart.min.js"></script>
+    <!-- cart -->
+    <!-- for bootstrap working -->
+    <script type="text/javascript" src="~/Content/js/bootstrap-3.1.1.min.js"></script>
+
+
+    <script src="~/Content/js/imagezoom.js"></script>
+    <script src="~/Content/js/jquery.flexslider.js"></script>
+
+    <!-- //for bootstrap working -->
+    <link href='//fonts.googleapis.com/css?family=Montserrat:400,700' rel='stylesheet' type='text/css'>
+    <link href='//fonts.googleapis.com/css?family=Lato:400,100,100italic,300,300italic,400italic,700,900,900italic,700italic' rel='stylesheet' type='text/css'>
+    <script src="~/Content/js/jquery.easing.min.js"></script>
+    <script src="~/Content/js/jquery-ui.js"></script>
+    <!--Start of Tawk.to Script-->
+    <script type="text/javascript">
+        var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+        (function () {
+            var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+            s1.async = true;
+            s1.src = 'https://embed.tawk.to/68ef725693054c1950e56113/1j7jld95f';
+            s1.charset = 'UTF-8';
+            s1.setAttribute('crossorigin', '*');
+            s0.parentNode.insertBefore(s1, s0);
+        })();
+    </script>
+    <!--End of Tawk.to Script-->
+    
+</head>
+<body>
+    <!-- header -->
+    @Html.Partial("~/Views/Layout/HeaderLayout.cshtml")
+   
+    <!-- banner -->
+    <div class="ban-top">
+        <div class="container">
+            <div class="top_nav_left">
+                <nav class="navbar navbar-default">
+                    <div class="container-fluid">
+                        <!-- Brand and toggle get grouped for better mobile display -->
+                        <div class="navbar-header">
+                            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                                <span class="sr-only">Toggle navigation</span>
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                            </button>
+                        </div>
+                        <!-- Collect the nav links, forms, and other content for toggling -->
+                        @Html.Action("Menu", "Home")
+                    </div>
+                </nav>
+            </div>
+            <div class="top_nav_right" id="GioHangPartial" style="display:flex;align-items:center;gap:8px;">
+                @Html.Action("GioHangPartial", "Home")
+            </div>
+            <div class="clearfix"></div>
+        </div>
+    </div>
+    <!-- //banner-top -->
+    <!-- banner -->
+    @{
+        var actionName = ViewContext.RouteData.Values["action"].ToString().ToLower();
+        var controllerName = ViewContext.RouteData.Values["controller"].ToString().ToLower();
+        bool isCatalogPage = controllerName == "products" && (actionName == "index" || actionName == "men" || actionName == "women" || actionName == "search");
+    }
+
+    @if (!isCatalogPage)
+    {
+        <div class="page-head">
+            <div class="container">
+                <h3>Products</h3>
+            </div>
+        </div>
+    }
+    <!-- //banner -->
+
+    @if (isCatalogPage)
+    {
+        <!-- Everlane Clean Header Section -->
+        <div class="catalog-header-section">
+            <div class="container">
+                <div class="breadcrumbs">
+                    <a href="/">Trang chủ</a> / 
+                    @if (actionName == "men")
+                    {
+                        <a href="@Url.Action("Search", "Products", new { q = "nam" })">Thời trang nam</a>
+                    }
+                    else if (actionName == "women")
+                    {
+                        <a href="@Url.Action("Search", "Products", new { q = "nữ" })">Thời trang nữ</a>
+                    }
+                    else if (actionName == "search")
+                    {
+                        <span>Tìm kiếm</span>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Search", "Products")">Tất cả sản phẩm</a>
+                    }
+                </div>
+                <h1 class="catalog-title">
+                    @if (actionName == "men")
+                    {
+                        @:Thời trang nam - Hàng mới về
+                    }
+                    else if (actionName == "women")
+                    {
+                        @:Thời trang nữ - Hàng mới về
+                    }
+                    else if (actionName == "search")
+                    {
+                        @:Kết quả tìm kiếm cho "@ViewBag.q"
+                    }
+                    else
+                    {
+                        @:Tất cả trang phục thể thao
+                    }
+                </h1>
+                <p class="catalog-subtitle">Nổi bật</p>
+            </div>
+        </div>
+
+        <div class="container product-catalog-container">
+            <div class="row">
+                <!-- Left Sidebar Filters (Everlane style) -->
+                <div class="col-md-3 catalog-sidebar">
+                    <div class="products-count-label">
+                        Bộ lọc sản phẩm
+                    </div>
+                    
+                    <form id="catalogFilterForm" method="get" action="">
+                        @if (actionName == "search")
+                        {
+                            <input type="hidden" name="q" value="@ViewBag.q" />
+                        }
+                        <input type="hidden" name="srt" value="@ViewBag.srt" />
+                        <input type="hidden" name="sh" value="@ViewBag.sh" />
+
+                        <!-- 1. Category Filter -->
+                        <div class="filter-section">
+                            <h4 class="filter-heading">Danh mục <span class="collapse-icon">&#9662;</span></h4>
+                            <div class="filter-content">
+                                <ul class="category-checkbox-list">
+                                    <li>
+                                        <label class="custom-checkbox-label">
+                                            <input type="checkbox" name="id" value="0" @(ViewBag.id == 0 || ViewBag.id == null ? "checked" : "") onchange="filterGroupSelect(this);" />
+                                            <span>Tất cả danh mục</span>
+                                        </label>
+                                    </li>
+                                    @{
+                                        WebBanDoTheThao.Models.WebBanDoTheThaoEntities dbContext = new WebBanDoTheThao.Models.WebBanDoTheThaoEntities();
+                                        var allCats = dbContext.loaisps.ToList();
+                                        foreach(var cat in allCats)
+                                        {
+                                            <li>
+                                                <label class="custom-checkbox-label">
+                                                    <input type="checkbox" name="id" value="@cat.MaLoaiSP" @(ViewBag.id == cat.MaLoaiSP ? "checked" : "") onchange="filterGroupSelect(this);" />
+                                                    <span>@cat.TenLoai</span>
+                                                </label>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 2. Price Filter -->
+                        <div class="filter-section">
+                            <h4 class="filter-heading">Khoảng giá <span class="collapse-icon">&#9662;</span></h4>
+                            <div class="filter-content">
+                                <ul class="category-checkbox-list">
+                                    <li>
+                                        <label class="custom-checkbox-label">
+                                            <input type="checkbox" name="gia" value="" @(string.IsNullOrEmpty(ViewBag.gia) ? "checked" : "") onchange="filterGroupSelect(this);" />
+                                            <span>Tất cả giá</span>
+                                        </label>
+                                    </li>
+                                    <li>
+                                        <label class="custom-checkbox-label">
+                                            <input type="checkbox" name="gia" value="0-200000" @(ViewBag.gia == "0-200000" ? "checked" : "") onchange="filterGroupSelect(this);" />
+                                            <span>Dưới 200.000 VNĐ</span>
+                                        </label>
+                                    </li>
+                                    <li>
+                                        <label class="custom-checkbox-label">
+                                            <input type="checkbox" name="gia" value="200000-500000" @(ViewBag.gia == "200000-500000" ? "checked" : "") onchange="filterGroupSelect(this);" />
+                                            <span>200.000 - 500.000 VNĐ</span>
+                                        </label>
+                                    </li>
+                                    <li>
+                                        <label class="custom-checkbox-label">
+                                            <input type="checkbox" name="gia" value="500000-99999999" @(ViewBag.gia == "500000-99999999" ? "checked" : "") onchange="filterGroupSelect(this);" />
+                                            <span>Trên 500.000 VNĐ</span>
+                                        </label>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 3. Color Filter (circular swatches) -->
+                        <div class="filter-section">
+                            <h4 class="filter-heading">Màu sắc <span class="collapse-icon">&#9662;</span></h4>
+                            <div class="filter-content">
+                                <div class="color-swatch-grid">
+                                    @{
+                                        var colors = new[] {
+                                            new { Name = "Đen", Hex = "#000000" },
+                                            new { Name = "Xanh", Hex = "#1e3a8a" },
+                                            new { Name = "Đỏ", Hex = "#b91c1c" },
+                                            new { Name = "Vàng", Hex = "#eab308" },
+                                            new { Name = "Trắng", Hex = "#ffffff" },
+                                            new { Name = "Tím", Hex = "#6d28d9" }
+                                        };
+                                        foreach(var col in colors)
+                                        {
+                                            bool isSelected = ViewBag.mau == col.Name;
+                                            <div class="color-swatch-item">
+                                                <label class="color-swatch-label">
+                                                    <input type="checkbox" name="mau" value="@col.Name" @(isSelected ? "checked" : "") onchange="filterGroupSelect(this);" style="display:none;" />
+                                                    <span class="color-circle @(isSelected ? "selected" : "")" style="background-color: @col.Hex; border: 1px solid @(col.Hex == "#ffffff" ? "#ccc" : col.Hex);"></span>
+                                                    <span class="color-name">@col.Name</span>
+                                                </label>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Size Filter (grids) -->
+                        <div class="filter-section">
+                            <h4 class="filter-heading">Kích thước <span class="collapse-icon">&#9662;</span></h4>
+                            <div class="filter-content">
+                                <div class="size-button-grid">
+                                    @{
+                                        var sizes = new[] { "S", "M", "L", "XL", "XXL", "XLLL" };
+                                        foreach(var sz in sizes)
+                                        {
+                                            bool isSelected = ViewBag.size == sz;
+                                            <label class="size-button-label @(isSelected ? "selected" : "")">
+                                                <input type="checkbox" name="size" value="@sz" @(isSelected ? "checked" : "") onchange="filterGroupSelect(this);" style="display:none;" />
+                                                <span>@sz</span>
+                                            </label>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Product Content Area -->
+                <div class="col-md-9 catalog-content">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            function filterGroupSelect(input) {
+                if (input.checked) {
+                    var groupName = input.name;
+                    $(input).closest('.filter-section').find('input[name="' + groupName + '"]').not(input).prop('checked', false);
+                }
+                input.form.submit();
+            }
+        </script>
+    }
+    else
+    {
+        @RenderBody()
+    }
+    <!-- //product-nav -->
+
+    @Html.Partial("~/Views/Layout/FooterLayout.cshtml")
+   
+    <script src="~/Content/js/dark-mode.js"></script>
+    <style>
+        .favorite-corner {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+            color: #c0c0c0;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .favorite-corner:hover {
+            color: #d9534f;
+            transform: scale(1.06);
+        }
+
+        .favorite-corner.favorited {
+            background: #fff1f1;
+            border-color: #d9534f;
+            color: #d9534f;
+        }
+    </style>
+
+    <script>
+        function setFavoriteUi(btn, isFavorite) {
+            btn.toggleClass('favorited', isFavorite);
+            if (btn.hasClass('favorite-corner')) {
+                return;
+            }
+            btn.text(isFavorite ? 'Đã yêu thích' : 'Yêu thích');
+        }
+
+        function syncFavoriteState() {
+            $('.add-favorite[data-id]').each(function () {
+                var btn = $(this);
+                var maSP = btn.data('id');
+                if (!maSP) return;
+
+                $.ajax({
+                    type: 'GET',
+                    url: '@Url.Action("IsFavorite", "Home")',
+                    data: { maSP: maSP },
+                    success: function (res) {
+                        if (res && res.success) {
+                            setFavoriteUi(btn, res.isFavorite);
+                        }
+                    }
+                });
+            });
+        }
+
+        $(document).on('click', '.add-favorite', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var btn = $(this);
+            var maSP = btn.data('id');
+            if (!maSP) return;
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("ToggleFavorite", "Home")',
+                data: { maSP: maSP },
+                success: function (res) {
+                    if (!res || !res.success) {
+                        toastr.error((res && res.message) ? res.message : 'Không thể cập nhật yêu thích');
+                        return;
+                    }
+
+                    setFavoriteUi(btn, res.isFavorite);
+                    toastr.success(res.message);
+                },
+                error: function () {
+                    toastr.error('Có lỗi khi thêm vào yêu thích');
+                }
+            });
+        });
+
+        $(document).ready(function () {
+            syncFavoriteState();
+        });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,70 @@
+﻿@model List<WebBanDoTheThao.Models.ThongKeSanPhamBanRaPdfModel>
+@{
+    Layout = null;
+    var tuNgay = ViewBag.TuNgay as DateTime?;
+    var denNgay = ViewBag.DenNgay as DateTime?;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Thống kê sản phẩm bán ra</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #333; padding: 6px; text-align: center; }
+        th { background: #eee; }
+        h2, h4 { text-align: center; }
+    </style>
+</head>
+<body>
+    <h2>Thống kê sản phẩm bán ra</h2>
+    <h4>
+        @if (tuNgay.HasValue && denNgay.HasValue)
+        {
+            <span>Từ ngày: @tuNgay.Value.ToString("dd/MM/yyyy") - Đến ngày: @denNgay.Value.ToString("dd/MM/yyyy")</span>
+        }
+        else if (tuNgay.HasValue)
+        {
+            <span>Từ ngày: @tuNgay.Value.ToString("dd/MM/yyyy")</span>
+        }
+        else if (denNgay.HasValue)
+        {
+            <span>Đến ngày: @denNgay.Value.ToString("dd/MM/yyyy")</span>
+        }
+        else
+        {
+            <span>Tất cả thời gian</span>
+        }
+    </h4>
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Tên sản phẩm</th>
+                <th>Số lượng bán</th>
+                <th>Doanh thu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                int stt = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@stt</td>
+                        <td>@item.TenSanPham</td>
+                        <td>@item.SoLuongBan</td>
+                        <td>@item.DoanhThu.ToString("N0") VNĐ</td>
+                    </tr>
+                    stt++;
+                }
+            }
+            else
+            {
+                <tr><td colspan="4">Không có dữ liệu</td></tr>
+            }
+        </tbody>
+    </table>
+</body>
+</html> 

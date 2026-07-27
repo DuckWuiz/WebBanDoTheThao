@@ -1,0 +1,104 @@
+﻿@model List<WebBanDoTheThao.Models.CheckoutBundleOffer>
+@using System.Collections.Generic
+@{
+    ViewBag.Title = "Quan ly uu dai mua kem";
+    Layout = "~/Views/Layout/AdminLayout.cshtml";
+    var productMap = ViewBag.ProductMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <h2>Quan ly uu dai mua kem</h2>
+        <hr />
+
+        @if (TempData["BundleOfferMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["BundleOfferMessage"]</div>
+        }
+
+        <div class="row" style="margin-bottom:16px;">
+            <div class="col-md-6">
+                @using (Html.BeginForm("BundleOffer", "Admin", FormMethod.Get, new { @class = "form-inline" }))
+                {
+                    <input type="text" class="form-control" name="search" value="@ViewBag.Search" placeholder="Tim theo ten, subtitle, ma san pham" />
+                    <button type="submit" class="btn btn-default" style="margin-left:8px;">Tim</button>
+                }
+            </div>
+            <div class="col-md-6 text-right">
+                <a href="@Url.Action("BundleOfferCreate", "Admin")" class="btn btn-primary">Them uu dai</a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>San pham</th>
+                        <th>Tieu de</th>
+                        <th>Dieu kien don</th>
+                        <th>Gia uu dai</th>
+                        <th>Gia goc</th>
+                        <th>Badge</th>
+                        <th>Nut</th>
+                        <th>Thu tu</th>
+                        <th>Trang thai</th>
+                        <th style="width:190px;">Thao tac</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center">Chua co uu dai mua kem nao.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var o in Model)
+                        {
+                            var productName = productMap.ContainsKey(o.ProductId) ? productMap[o.ProductId] : "San pham khong ton tai";
+                            <tr>
+                                <td>
+                                    <strong>#@o.ProductId</strong><br />
+                                    <span>@productName</span>
+                                </td>
+                                <td>
+                                    <div><strong>@o.Title</strong></div>
+                                    <div style="font-size:12px;color:#666;">@o.Subtitle</div>
+                                </td>
+                                <td>@o.MinOrderValue.ToString("#,##") Ä‘</td>
+                                <td>@o.OfferPrice.ToString("#,##") Ä‘</td>
+                                <td>@((o.OriginalPrice ?? 0).ToString("#,##")) Ä‘</td>
+                                <td>@o.BadgeText</td>
+                                <td>@o.ButtonText</td>
+                                <td>@o.SortOrder</td>
+                                <td>
+                                    @if (o.IsActive)
+                                    {
+                                        <span class="label label-success">Dang bat</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-default">Da tat</span>
+                                    }
+                                    @if (o.IsGift)
+                                    {
+                                        <span class="label label-info" style="margin-left:4px;">Tang kem</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a href="@Url.Action("BundleOfferEdit", "Admin", new { id = o.Id })" class="btn btn-xs btn-warning">Sua</a>
+                                    @using (Html.BeginForm("BundleOfferDelete", "Admin", new { id = o.Id }, FormMethod.Post, new { style = "display:inline-block;" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-xs btn-danger" onclick="return confirm('Ban chac chan muon xoa uu dai nay?');">Xoa</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

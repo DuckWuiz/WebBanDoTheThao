@@ -1,0 +1,258 @@
+﻿@model WebBanDoTheThao.Models.HoaDonNhap
+@{
+    ViewBag.Title = "Tạo hóa đơn nhập hàng";
+    Layout = "~/Views/Layout/AdminLayout.cshtml";
+    var sanphams = ViewBag.SanPhams as List<WebBanDoTheThao.Models.sanpham>;
+    var importHistory = ViewBag.ImportPriceHistory as List<WebBanDoTheThao.Models.ProductImportPriceHistory> ?? new List<WebBanDoTheThao.Models.ProductImportPriceHistory>();
+}
+
+<style>
+    .stock-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+    .stock-out {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+    .font-semibold {
+        font-weight: 600;
+    }
+</style>
+
+<h2>Tạo hóa đơn nhập hàng</h2>
+@using (Html.BeginForm("HoaDonNhapCreate", "Admin", FormMethod.Post))
+{
+    <div class="form-group">
+        <label>Người nhập</label>
+        @Html.TextBoxFor(m => m.NguoiNhap, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        <label>VAT (%)</label>
+        @Html.TextBoxFor(m => m.VAT, new { @class = "form-control", type = "number", step = "0.01", min = "0" })
+    </div>
+    <hr />
+    <h4>Danh sách sản phẩm nhập</h4>
+    <table class="table table-bordered" id="tableSP">
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Màu sắc</th>
+                <th>Size</th>
+                <th style="text-align: center; width: 140px;">Tồn kho hiện tại</th>
+                <th>Số lượng</th>
+                <th>Giá nhập</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+    <button type="button" class="btn btn-primary" onclick="addRow()">Thêm sản phẩm</button>
+    <hr />
+    <button type="submit" class="btn btn-success">Lưu hóa đơn nhập</button>
+}
+@section scripts{
+<script>
+    var sanphams = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(sanphams.Select(s => new {
+        s.MaSanPham,
+        s.TenSanPham,
+        SoLuong = s.SoLuong ?? 0,
+        Variants = s.SanPham_ChiTiet.Select(v => new {
+            v.MauSac,
+            v.Size,
+            SoLuong = v.SoLuong ?? 0
+        }).ToList()
+    })));
+
+    var importHistory = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(importHistory.Select(h => new {
+        h.ProductId,
+        h.ProductName,
+        h.Color,
+        h.Size,
+        h.ImportPrice,
+        h.Quantity,
+        InvoiceId = h.InvoiceId,
+        ImportedAt = h.ImportedAt.ToString("dd/MM/yyyy HH:mm")
+    })));
+
+    function addRow() {
+        var idx = $('#tableSP tbody tr').length;
+        var row = `<tr data-row-index="${idx}">
+            <td>
+                <input type="hidden" name="cts[${idx}].MaSanPham" class="input-masp" />
+                <input name="cts[${idx}].TenSanPham" class="form-control input-tensp" placeholder="Nhập tên sản phẩm hoặc chọn..." list="datalist-sanpham-${idx}" autocomplete="off" />
+                <datalist id="datalist-sanpham-${idx}">
+                    ${sanphams.map(s => `<option value='${s.TenSanPham}'></option>`).join('')}
+                </datalist>
+            </td>
+            <td>
+                <input name="cts[${idx}].MauSac" class="form-control input-mau" list="datalist-mau-${idx}" autocomplete="off" />
+                <datalist id="datalist-mau-${idx}"></datalist>
+            </td>
+            <td>
+                <input name="cts[${idx}].Size" class="form-control input-size" list="datalist-size-${idx}" autocomplete="off" />
+                <datalist id="datalist-size-${idx}"></datalist>
+            </td>
+            <td class="stock-display text-center font-semibold" style="vertical-align: middle; color:#9ca3af; line-height: 1.4;">—</td>
+            <td><input name="cts[${idx}].SoLuong" type="number" min="1" class="form-control" /></td>
+            <td>
+                <input name="cts[${idx}].GiaNhap" type="number" min="0" step="0.01" class="form-control input-gianhap" />
+                <small class="last-import-price" style="display:block;margin-top:4px;color:#6b7280;"></small>
+            </td>
+            <td><button type="button" class="btn btn-danger btn-xs" onclick="$(this).closest('tr').remove()">Xóa</button></td>
+        </tr>`;
+        $('#tableSP tbody').append(row);
+    }
+
+    function findLatestImportPrice(productId, mau, size) {
+        // Chuẩn hóa màu để so sánh giá nhập đúng biến thể.
+        var normalizedColor = (mau || "").trim().toLowerCase();
+
+        // Chuẩn hóa size để so sánh giá nhập đúng biến thể.
+        var normalizedSize = (size || "").trim().toLowerCase();
+
+        // Lọc lịch sử của đúng sản phẩm và đúng màu/size đang chọn.
+        var matches = importHistory.filter(function(h) {
+            return h.ProductId === productId
+                && ((h.Color || "").trim().toLowerCase() === normalizedColor)
+                && ((h.Size || "").trim().toLowerCase() === normalizedSize);
+        });
+
+        // Dữ liệu từ controller đã sắp xếp mới nhất trước, nên lấy phần tử đầu.
+        return matches.length ? matches[0] : null;
+    }
+
+    $(document).on("input change", ".input-tensp, .input-mau, .input-size", function() {
+        var row = $(this).closest("tr");
+        var tenSp = row.find(".input-tensp").val().trim();
+        var mau = row.find(".input-mau").val().trim();
+        var size = row.find(".input-size").val().trim();
+        var stockDisplay = row.find(".stock-display");
+        
+        var datalistMau = row.find("datalist[id^='datalist-mau-']");
+        var datalistSize = row.find("datalist[id^='datalist-size-']");
+        
+        if (!tenSp) {
+            row.find(".input-masp").val("");
+            stockDisplay.text("—").css("color", "#9ca3af");
+            datalistMau.html('');
+            datalistSize.html('');
+            row.find(".last-import-price").text("");
+            return;
+        }
+        
+        // Find product by name (case-insensitive)
+        var product = sanphams.find(function(p) {
+            return p.TenSanPham.toLowerCase() === tenSp.toLowerCase();
+        });
+        
+        if (!product) {
+            row.find(".input-masp").val("");
+            stockDisplay.html("<span class='label label-success' style='font-size: 10px; padding: 2px 6px;'>Mới</span>").css("color", "#047857");
+            datalistMau.html('');
+            datalistSize.html('');
+            row.find(".last-import-price").text("");
+            return;
+        }
+
+        // Gán MaSanPham ẩn để server biết dòng nhập thuộc sản phẩm nào.
+        row.find(".input-masp").val(product.MaSanPham);
+        
+        // Populate dynamic datalists for MauSac and Size if not already populated for this product
+        var currentProductForDatalist = datalistMau.attr("data-product");
+        if (currentProductForDatalist !== product.TenSanPham) {
+            var uniqueColors = [];
+            var uniqueSizes = [];
+            product.Variants.forEach(function(v) {
+                if (v.MauSac && uniqueColors.indexOf(v.MauSac) === -1) {
+                    uniqueColors.push(v.MauSac);
+                }
+                if (v.Size && uniqueSizes.indexOf(v.Size) === -1) {
+                    uniqueSizes.push(v.Size);
+                }
+            });
+            datalistMau.html(uniqueColors.map(function(c) { return `<option value="${c}"></option>`; }).join(''));
+            datalistSize.html(uniqueSizes.map(function(s) { return `<option value="${s}"></option>`; }).join(''));
+            datalistMau.attr("data-product", product.TenSanPham);
+        }
+        
+        // Build the HTML for display
+        var htmlContent = "";
+        
+        // If color or size is entered, check if a variant matches
+        if (mau || size) {
+            var variant = product.Variants.find(function(v) {
+                var mMatch = !mau || (v.MauSac || "").toLowerCase() === mau.toLowerCase();
+                var sMatch = !size || (v.Size || "").toLowerCase() === size.toLowerCase();
+                return mMatch && sMatch;
+            });
+            
+            if (variant) {
+                var stock = variant.SoLuong;
+                if (stock <= 0) {
+                    htmlContent = `<span class="stock-badge stock-out">${stock} (Hết)</span>`;
+                } else {
+                    htmlContent = `<span class="stock-badge">${stock}</span>`;
+                }
+            } else {
+                stockDisplay.html("<span class='label label-info' style='font-size: 10px; padding: 2px 6px;'>Biến thể mới</span>").css("color", "#2563eb");
+                return;
+            }
+        } else {
+            // Show total stock
+            var totalStock = product.SoLuong;
+            if (totalStock <= 0) {
+                htmlContent = `<span class="stock-badge stock-out">Tổng: ${totalStock} (Hết)</span>`;
+            } else {
+                htmlContent = `<span class="stock-badge">Tổng: ${totalStock}</span>`;
+            }
+        }
+        
+        // Always append the variant breakdown under the stock count if variants exist
+        if (product.Variants && product.Variants.length > 0) {
+            var variantsHtml = `<div style="font-size: 10px; margin-top: 6px; text-align: left; border-top: 1px dashed #d1d5db; padding-top: 4px; max-height: 120px; overflow-y: auto;">`;
+            
+            // Filter variants based on current inputs
+            var filteredVariants = product.Variants.filter(function(v) {
+                var mMatch = !mau || (v.MauSac || "").toLowerCase().indexOf(mau.toLowerCase()) !== -1;
+                var sMatch = !size || (v.Size || "").toLowerCase().indexOf(size.toLowerCase()) !== -1;
+                return mMatch && sMatch;
+            });
+            
+            if (filteredVariants.length > 0) {
+                filteredVariants.forEach(function(v) {
+                    var vStock = v.SoLuong;
+                    var badgeClass = vStock <= 0 ? "stock-badge stock-out" : "stock-badge";
+                    variantsHtml += `<div style="margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px;">
+                        <span style="color: #4b5563; white-space: nowrap;">${v.MauSac || "—"} / ${v.Size || "—"}:</span>
+                        <span class="${badgeClass}" style="padding: 1px 6px; font-size: 10px; line-height: 1.2;">${vStock}</span>
+                    </div>`;
+                });
+            } else {
+                variantsHtml += `<div style="color: #3b82f6; font-size: 10px; text-align: center;">Biến thể mới</div>`;
+            }
+            
+            variantsHtml += `</div>`;
+            htmlContent += variantsHtml;
+        }
+        
+        stockDisplay.html(htmlContent);
+
+        // Tìm giá nhập gần nhất để admin tham khảo trước khi lưu.
+        var latestPrice = findLatestImportPrice(product.MaSanPham, mau, size);
+
+        // Hiển thị giá nhập lần trước, kèm hóa đơn để kiểm tra lại khi cần.
+        if (latestPrice) {
+            row.find(".last-import-price").text("Lần trước: " + Number(latestPrice.ImportPrice).toLocaleString("vi-VN") + "₫ · HĐ #" + latestPrice.InvoiceId + " · " + latestPrice.ImportedAt);
+        } else {
+            row.find(".last-import-price").text("Chưa có lịch sử giá nhập cho biến thể này");
+        }
+    });
+</script>
+} 

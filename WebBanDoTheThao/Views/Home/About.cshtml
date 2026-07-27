@@ -1,0 +1,213 @@
+﻿@using WebBanDoTheThao.Models
+@{
+    ViewBag.Title = "Về chúng tôi";
+    Layout = "~/Views/Layout/ProductLayout.cshtml";
+
+    var categories = ViewBag.RelatedCategories as List<loaisp> ?? new List<loaisp>();
+    var products = ViewBag.RelatedProducts as List<sanpham> ?? new List<sanpham>();
+
+    var totalCategories = ViewBag.TotalCategories != null ? (int)ViewBag.TotalCategories : categories.Count;
+    var totalProductsInStock = ViewBag.TotalProductsInStock != null ? (int)ViewBag.TotalProductsInStock : products.Count;
+    var totalDeliveredOrders = ViewBag.TotalDeliveredOrders != null ? (int)ViewBag.TotalDeliveredOrders : 0;
+    var totalMembers = ViewBag.TotalMembers != null ? (int)ViewBag.TotalMembers : 0;
+    var totalBlogPosts = ViewBag.TotalBlogPosts != null ? (int)ViewBag.TotalBlogPosts : 0;
+}
+
+<div class="container" style="margin-top:24px;margin-bottom:46px;">
+    <div style="border-radius:20px;overflow:hidden;background:linear-gradient(118deg,#1f2937 0%,#0f172a 48%,#111827 100%);padding:30px;position:relative;">
+        <div style="position:absolute;right:-90px;top:-80px;width:260px;height:260px;border-radius:999px;background:rgba(250,204,21,.18);"></div>
+        <div style="position:absolute;left:-70px;bottom:-90px;width:220px;height:220px;border-radius:999px;background:rgba(59,130,246,.16);"></div>
+
+        <div style="position:relative;z-index:1;color:#f9fafb;max-width:900px;">
+            <p style="margin:0 0 10px;font-weight:700;letter-spacing:.8px;color:#fcd34d;">KS SPORT - THƯƠNG HIỆU ĐỒ THỂ THAO THỰC DỤNG</p>
+            <h1 style="margin:0 0 12px;font-size:38px;line-height:1.2;font-weight:900;font-family:'Montserrat','Lato',sans-serif;">Về chúng tôi: Bán đúng thứ bạn cần, hỗ trợ đúng lúc bạn cần</h1>
+            <p style="margin:0;line-height:1.9;font-size:16px;color:#dbeafe;">
+                KS Sport được xây dựng để giải quyết một vấn đề rất đơn giản nhưng rất thật: mua đồ thể thao online thường mất thời gian,
+                dễ chọn sai size và khó so sánh chất lượng. Chúng tôi tập trung vào trải nghiệm rõ ràng, tư vấn nhanh, giao đúng hẹn và chính sách hậu mãi minh bạch,
+                để mỗi đơn hàng đều đáng tiền và phù hợp với mục tiêu tập luyện của bạn.
+            </p>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top:16px;display:flex;flex-wrap:wrap;">
+        <div class="col-md-2 col-sm-4 col-xs-6" style="margin-bottom:12px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;text-align:center;height:100%;">
+                <p style="margin:0;font-size:24px;font-weight:900;color:#0f172a;">@totalCategories</p>
+                <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Danh mục</p>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4 col-xs-6" style="margin-bottom:12px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;text-align:center;height:100%;">
+                <p style="margin:0;font-size:24px;font-weight:900;color:#0f172a;">@string.Format("{0:#,##0}", totalProductsInStock)</p>
+                <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Sản phẩm còn hàng</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-4 col-xs-6" style="margin-bottom:12px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;text-align:center;height:100%;">
+                <p style="margin:0;font-size:24px;font-weight:900;color:#0f172a;">@string.Format("{0:#,##0}", totalDeliveredOrders)</p>
+                <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Đơn đã giao thành công</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-6" style="margin-bottom:12px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;text-align:center;height:100%;">
+                <p style="margin:0;font-size:24px;font-weight:900;color:#0f172a;">@string.Format("{0:#,##0}", totalMembers)</p>
+                <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Thành viên đang hoạt động</p>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-6 col-xs-12" style="margin-bottom:12px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;text-align:center;height:100%;">
+                <p style="margin:0;font-size:24px;font-weight:900;color:#0f172a;">@totalBlogPosts</p>
+                <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Bài viết tư vấn</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top:4px;display:flex;flex-wrap:wrap;">
+        <div class="col-md-7" style="margin-bottom:14px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:18px;height:100%;">
+                <h3 style="margin:0 0 10px;color:#0f172a;font-weight:900;font-size:24px;">Câu chuyện hình thành</h3>
+                <p style="margin:0 0 12px;color:#475569;line-height:1.9;">
+                    KS Sport bắt đầu từ đội ngũ yêu thể thao và từng gặp cùng một khó khăn: mua online nhanh nhưng không chắc hợp.
+                    Vì vậy chúng tôi ưu tiên mô tả sản phẩm rõ ràng, tư vấn thực tế theo nhu cầu tập luyện và tối giản các bước mua.
+                </p>
+                <p style="margin:0;color:#475569;line-height:1.9;">
+                    Từ những món cơ bản như áo chạy bộ, quần tập, giày training cho tới phụ kiện, chúng tôi theo tiêu chí
+                    “dùng được trong thực tế trước khi nói về tính năng”. Đó là lý do khách quay lại không chỉ vì giá, mà vì sự phù hợp.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-5" style="margin-bottom:14px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:18px;height:100%;">
+                <h3 style="margin:0 0 10px;color:#0f172a;font-weight:900;font-size:24px;">Sứ mệnh & tầm nhìn</h3>
+                <p style="margin:0 0 10px;color:#334155;line-height:1.8;"><strong>Sứ mệnh:</strong> giúp việc mua đồ thể thao online trở nên đơn giản, minh bạch và hiệu quả.</p>
+                <p style="margin:0 0 10px;color:#334155;line-height:1.8;"><strong>Tầm nhìn:</strong> trở thành điểm đến tin cậy cho người tập luyện từ cơ bản đến nâng cao.</p>
+                <p style="margin:0;color:#334155;line-height:1.8;"><strong>Cam kết:</strong> thông tin rõ, giá rõ, chính sách rõ và hỗ trợ nhanh.</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:18px;margin-top:4px;">
+        <h3 style="margin:0 0 14px;color:#0f172a;font-weight:900;font-size:24px;">Giá trị cốt lõi của KS Sport</h3>
+        <div class="row">
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;height:100%;">
+                    <h4 style="margin:0 0 6px;color:#0f172a;font-weight:800;font-size:17px;">Đúng nhu cầu</h4>
+                    <p style="margin:0;color:#475569;line-height:1.8;">Gợi ý sản phẩm theo môn tập, tần suất và ngân sách thực tế.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;height:100%;">
+                    <h4 style="margin:0 0 6px;color:#0f172a;font-weight:800;font-size:17px;">Đúng chất lượng</h4>
+                    <p style="margin:0;color:#475569;line-height:1.8;">Sản phẩm ưu tiên độ bền, thoải mái và phù hợp cường độ vận động.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;height:100%;">
+                    <h4 style="margin:0 0 6px;color:#0f172a;font-weight:800;font-size:17px;">Đúng tốc độ</h4>
+                    <p style="margin:0;color:#475569;line-height:1.8;">Xử lý đơn nhanh, theo dõi trạng thái rõ ràng, hỗ trợ kịp thời.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;height:100%;">
+                    <h4 style="margin:0 0 6px;color:#0f172a;font-weight:800;font-size:17px;">Đúng cam kết</h4>
+                    <p style="margin:0;color:#475569;line-height:1.8;">Đổi trả minh bạch, ưu đãi rõ điều kiện, chăm sóc sau mua đầy đủ.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top:14px;display:flex;flex-wrap:wrap;">
+        <div class="col-md-6" style="margin-bottom:14px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:18px;height:100%;">
+                <h3 style="margin:0 0 12px;color:#0f172a;font-weight:900;font-size:23px;">Danh mục nổi bật</h3>
+                @if (!categories.Any())
+                {
+                    <p style="margin:0;color:#64748b;">Hiện chưa có danh mục.</p>
+                }
+                else
+                {
+                    <div class="row">
+                        @foreach (var c in categories)
+                        {
+                            <div class="col-sm-6" style="margin-bottom:10px;">
+                                <a href="@Url.Action("Index", "Products", new { id = c.MaLoaiSP, name = c.Url })" style="display:block;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;text-decoration:none;color:#1e293b;font-weight:700;background:#f8fafc;">
+                                    @c.TenLoai
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6" style="margin-bottom:14px;">
+            <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:18px;height:100%;">
+                <h3 style="margin:0 0 12px;color:#0f172a;font-weight:900;font-size:23px;">Sản phẩm gợi ý mới nhất</h3>
+                @if (!products.Any())
+                {
+                    <p style="margin:0;color:#64748b;">Hiện chưa có sản phẩm.</p>
+                }
+                else
+                {
+                    <ul style="padding-left:18px;margin:0;line-height:2;color:#334155;">
+                        @foreach (var p in products.Take(8))
+                        {
+                            <li>
+                                <a href="@Url.Action("Single", "Products", new { id = p.MaSanPham })" style="color:#1d4ed8;text-decoration:none;font-weight:700;">@p.TenSanPham</a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:2px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:18px;">
+        <h3 style="margin:0 0 14px;color:#0f172a;font-weight:900;font-size:24px;">Quy trình phục vụ 5 bước</h3>
+        <div class="row">
+            <div class="col-md-2 col-sm-4 col-xs-6" style="margin-bottom:10px;">
+                <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;height:100%;">
+                    <strong style="color:#9a3412;">Bước 1</strong>
+                    <p style="margin:6px 0 0;color:#7c2d12;line-height:1.6;">Tiếp nhận nhu cầu</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6" style="margin-bottom:10px;">
+                <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;height:100%;">
+                    <strong style="color:#9a3412;">Bước 2</strong>
+                    <p style="margin:6px 0 0;color:#7c2d12;line-height:1.6;">Tư vấn size/chất liệu</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6" style="margin-bottom:10px;">
+                <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;height:100%;">
+                    <strong style="color:#9a3412;">Bước 3</strong>
+                    <p style="margin:6px 0 0;color:#7c2d12;line-height:1.6;">Xác nhận đơn hàng</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6" style="margin-bottom:10px;">
+                <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;height:100%;">
+                    <strong style="color:#9a3412;">Bước 4</strong>
+                    <p style="margin:6px 0 0;color:#7c2d12;line-height:1.6;">Giao hàng theo dõi</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6" style="margin-bottom:10px;">
+                <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;height:100%;">
+                    <strong style="color:#9a3412;">Bước 5</strong>
+                    <p style="margin:6px 0 0;color:#7c2d12;line-height:1.6;">Hỗ trợ sau mua</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-12" style="margin-bottom:10px;">
+                <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;height:100%;">
+                    <strong style="color:#1d4ed8;">Mục tiêu</strong>
+                    <p style="margin:6px 0 0;color:#1e3a8a;line-height:1.6;">Nhanh - Đúng - Bền</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:14px;border-radius:14px;background:linear-gradient(110deg,#f8fafc,#eef2ff);border:1px solid #c7d2fe;padding:18px;">
+        <h3 style="margin:0 0 10px;color:#312e81;font-weight:900;font-size:23px;">Câu hỏi thường gặp</h3>
+        <p style="margin:0 0 8px;color:#3730a3;"><strong>KS Sport có hỗ trợ chọn size không?</strong> Có. Bạn có thể để lại chiều cao/cân nặng ở ghi chú đơn hàng hoặc nhắn trực tiếp để được tư vấn nhanh.</p>
+        <p style="margin:0 0 8px;color:#3730a3;"><strong>Đơn nào được cộng điểm/hạng thành viên?</strong> Các đơn chuyển trạng thái "Đã giao" sẽ được cộng doanh số để xét hạng.</p>
+        <p style="margin:0;color:#3730a3;"><strong>Có thể kết hợp ưu đãi hạng và voucher?</strong> Có, nếu voucher đáp ứng điều kiện hệ thống tại thời điểm thanh toán.</p>
+    </div>
+</div>

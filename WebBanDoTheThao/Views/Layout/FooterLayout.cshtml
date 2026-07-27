@@ -1,0 +1,269 @@
+﻿@using WebBanDoTheThao.Models
+@{
+    var dbFooter = new WebBanDoTheThaoEntities();
+    var footerCategories = dbFooter.loaisps.OrderBy(x => x.TenLoai).Take(6).ToList();
+    var categorySlugMap = dbFooter.loaisps.ToDictionary(x => x.MaLoaiSP, x => x.Url);
+    var footerProducts = dbFooter.sanphams
+        .Where(x => x.DaXoa == false || x.DaXoa == null)
+        .OrderByDescending(x => x.MaSanPham)
+        .Take(6)
+        .ToList();
+}
+
+<div class="coupons">
+    <div class="container">
+        <div class="coupons-grids text-center">
+            <div class="col-md-3 coupons-gd">
+                <h3>BẮT ĐẦU MUA HÀNG VỚI NHỮNG BƯỚC ĐƠN GIẢN</h3>
+            </div>
+            <div class="col-md-3 coupons-gd">
+                <span class="glyphicon glyphicon-user" aria-hidden="true"></span>
+                <h4>ĐĂNG NHẬP VÀO TÀI KHOẢN CỦA BẠN</h4>
+                <p>Hoặc đăng ký miễn phí nếu chưa có tài khoản</p>
+            </div>
+            <div class="col-md-3 coupons-gd">
+                <span class="glyphicon glyphicon-ok" aria-hidden="true"></span>
+                <h4>CHỌN SẢN PHẨM BẠN MUỐN</h4>
+                <p>Tìm kiếm sản phẩm trong danh mục sản phẩm.</p>
+            </div>
+            <div class="col-md-3 coupons-gd">
+                <span class="glyphicon glyphicon-credit-card" aria-hidden="true"></span>
+                <h4>THANH TOÁN</h4>
+                <p>Chọn phương thức thanh toán và nhận hàng</p>
+            </div>
+            <div class="clearfix"> </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer" style="background:#ffffff;color:#111827;padding-top:26px;border-top:1px solid #e5e7eb;">
+    <div class="container">
+        <div class="row" style="margin-bottom:16px;">
+            <div class="col-md-6" style="margin-bottom:10px;">
+                <h3 style="margin:0;color:#111827;font-size:22px;font-weight:800;">Nhận bản tin khuyến mãi</h3>
+                <p style="margin:8px 0 0;color:#374151;">Cập nhật deal, bài blog mới và xu hướng đồ thể thao mới nhất.</p>
+            </div>
+            <div class="col-md-6" style="margin-bottom:10px;">
+                <form onsubmit="toastr.success('Đã đăng ký nhận bản tin');return false;" style="display:flex;gap:8px;">
+                    <input type="email" placeholder="Nhập email của bạn" required style="flex:1;background:#ffffff;border:1px solid #d1d5db;color:#111827;padding:10px 12px;border-radius:6px;" />
+                    <button type="submit" style="background:#f59e0b;color:#111827;border:0;padding:10px 14px;border-radius:6px;font-weight:700;">Đăng ký</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row" style="padding:18px 0 8px;border-top:1px solid #e5e7eb;">
+            <div class="col-md-3 col-sm-6" style="margin-bottom:16px;">
+                <h4 style="color:#111827;font-weight:800;">KS SPORT</h4>
+                <ul style="list-style:none;padding:0;margin:0;line-height:2;">
+                    <li><a href="@Url.Action("Index", "Home")" style="color:#111827;">Trang chủ</a></li>
+                    <li><a href="@Url.Action("About", "Home")" style="color:#111827;">Về chúng tôi</a></li>
+                    <li><a href="@Url.Action("Blog", "Home")" style="color:#111827;">Blog</a></li>
+                    <li><a href="@Url.Action("MemberBenefits", "Home")" style="color:#111827;">Ưu đãi hạng thành viên</a></li>
+                    <li><a href="@Url.Action("Checkout", "Home")" style="color:#111827;">Thanh toán</a></li>
+                </ul>
+            </div>
+
+            <div class="col-md-3 col-sm-6" style="margin-bottom:16px;">
+                <h4 style="color:#111827;font-weight:800;">Danh mục nổi bật</h4>
+                <ul style="list-style:none;padding:0;margin:0;line-height:2;">
+                    @foreach (var c in footerCategories)
+                    {
+                        <li><a href="@Url.Action("Index", "Products", new { id = c.MaLoaiSP, name = c.Url })" style="color:#111827;">@c.TenLoai</a></li>
+                    }
+                </ul>
+            </div>
+
+            <div class="col-md-3 col-sm-6" style="margin-bottom:16px;">
+                <h4 style="color:#111827;font-weight:800;">Sản phẩm gợi ý</h4>
+                <ul style="list-style:none;padding:0;margin:0;line-height:2;">
+                    @foreach (var p in footerProducts)
+                    {
+                        var cslug = p.MaLoaiSP.HasValue && categorySlugMap.ContainsKey(p.MaLoaiSP.Value)
+                            ? categorySlugMap[p.MaLoaiSP.Value]
+                            : "san-pham";
+                        <li>
+                            <a href="@Url.Action("Single", "Products", new { id = p.MaSanPham, TenSanPham_KhongDau = p.TenSanPham_KhongDau, categoryName = cslug })" style="color:#111827;">
+                                @p.TenSanPham
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="col-md-3 col-sm-6" style="margin-bottom:16px;">
+                <h4 style="color:#111827;font-weight:800;">Liên hệ</h4>
+                <ul style="list-style:none;padding:0;margin:0;line-height:1.8;color:#111827;">
+                    <li>Địa chỉ: 175 Nguyễn Thái Học, Đống Đa, Hà Nội</li>
+                    <li>Email: support@kssport.vn</li>
+                    <li>Hotline: 1900 272737</li>
+                    <li><a href="@Url.Action("Blog", "Home")" style="color:#1d4ed8;">Xem bài viết mới</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="copy-right" style="color:#374151;border-top:1px solid #e5e7eb;padding:14px 0;margin:0;">&copy @DateTime.Now.Year KS Sport. All rights reserved.</p>
+    </div>
+</div>
+
+<script src="~/Scripts/toastr.js"></script>
+<style>
+    .addcart {
+        cursor: pointer;
+    }
+
+    /* Premium Minimalist Footer and Coupons Section */
+    .coupons {
+        background: #fafafa !important;
+        border-top: 1px solid #e5e7eb !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        padding: 40px 0 !important;
+        margin-top: 40px !important;
+    }
+    .coupons-gd {
+        padding: 10px 20px !important;
+        border-right: 1px solid #e5e7eb !important;
+    }
+    @@media (max-width: 991px) {
+        .coupons-gd {
+            border-right: none !important;
+            border-bottom: 1px solid #e5e7eb !important;
+            padding-bottom: 20px !important;
+            margin-bottom: 20px !important;
+        }
+        .coupons-gd:last-child {
+            border-bottom: none !important;
+            margin-bottom: 0 !important;
+        }
+    }
+    .coupons-gd:last-child {
+        border-right: none !important;
+    }
+    .coupons-gd h3 {
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        letter-spacing: 1.5px !important;
+        line-height: 1.5 !important;
+        color: #111827 !important;
+        margin-top: 10px !important;
+        text-transform: uppercase !important;
+    }
+    .coupons-gd span.glyphicon,
+    .coupons-gd span {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        font-size: 24px !important;
+        color: #d97706 !important; /* Amber accent */
+        background: rgba(217, 119, 6, 0.08) !important; /* light amber background circle */
+        width: 60px !important;
+        height: 60px !important;
+        border-radius: 50% !important;
+        text-align: center !important;
+        top: 0 !important;
+        margin: 0 auto 15px !important;
+        float: none !important;
+    }
+    .coupons-gd h4 {
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: #1f2937 !important;
+        margin-bottom: 8px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+    }
+    .coupons-gd p {
+        font-size: 12px !important;
+        color: #6b7280 !important;
+        line-height: 1.6 !important;
+        margin: 0 !important;
+    }
+
+    /* Footer Section overrides */
+    .footer {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 60px 0 30px !important;
+        border-top: none !important;
+    }
+    .footer h3 {
+        font-family: 'Poppins', 'Inter', sans-serif !important;
+        font-size: 22px !important;
+        font-weight: 800 !important;
+        color: #111827 !important;
+    }
+    .footer h4 {
+        font-family: 'Inter', sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1px !important;
+        margin-bottom: 20px !important;
+    }
+    .footer ul li a {
+        font-size: 13px !important;
+        color: #4b5563 !important;
+        text-decoration: none !important;
+        transition: color 0.15s ease !important;
+        display: inline-block !important;
+    }
+    .footer ul li a:hover {
+        color: #d97706 !important;
+    }
+    .footer p.copy-right {
+        font-size: 12px !important;
+        color: #6b7280 !important;
+        margin-top: 40px !important;
+        padding-top: 20px !important;
+        border-top: 1px solid #f3f4f6 !important;
+    }
+</style>
+<script>
+    $(document).ready(function () {
+        $('.addcart').click(function () {
+            var productId = parseInt(this.name, 10);
+            if (!productId) {
+                return;
+            }
+
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action("KiemTraThemNhanh", "Home")',
+                data: { maSP: productId },
+                success: function (checkResult) {
+                    if (checkResult && checkResult.requireVariant) {
+                        toastr.warning("Sản phẩm này có biến thể. Vui lòng chọn size trong trang chi tiết.");
+                        if (checkResult.detailUrl) {
+                            setTimeout(function () {
+                                window.location.href = checkResult.detailUrl;
+                            }, 600);
+                        }
+                        return;
+                    }
+
+                    $.ajax({
+                        type: 'GET',
+                        url: '@Url.Action("ThemGioHang", "Home")',
+                        data: { maSP: productId },
+                        success: function (ketqua) {
+                            $('#GioHangPartial').html(ketqua);
+                            toastr.success("Thêm thành công");
+                        },
+                        error: function (xhr) {
+                            if (xhr && xhr.responseText === 'require_variant') {
+                                toastr.warning("Sản phẩm này có biến thể. Vui lòng chọn size trong trang chi tiết.");
+                                return;
+                            }
+                            toastr.error("Không thể thêm sản phẩm vào giỏ hàng");
+                        }
+                    });
+                },
+                error: function () {
+                    toastr.error("Không thể kiểm tra sản phẩm");
+                }
+            });
+        });
+    });
+</script>
+

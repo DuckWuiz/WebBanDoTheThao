@@ -1,0 +1,1285 @@
+﻿@using WebBanDoTheThao.Models;
+@model thanhvien
+@{
+    ViewBag.Title = "Checkout";
+    Layout = "~/Views/Layout/ProductLayout.cshtml";
+    List<ItemGioHang> cart = ViewBag.cart as List<ItemGioHang>;
+    decimal tongTienHang = ViewBag.TongTien != null ? (decimal)ViewBag.TongTien : 0;
+    decimal orderVoucherDiscount = ViewBag.OrderVoucherDiscount != null ? (decimal)ViewBag.OrderVoucherDiscount : 0;
+    decimal shippingVoucherDiscount = ViewBag.ShippingVoucherDiscount != null ? (decimal)ViewBag.ShippingVoucherDiscount : 0;
+    string orderVoucherCode = ViewBag.OrderVoucherCode != null ? ViewBag.OrderVoucherCode.ToString() : "";
+    string shippingVoucherCode = ViewBag.ShippingVoucherCode != null ? ViewBag.ShippingVoucherCode.ToString() : "";
+    string orderVoucherDescription = ViewBag.OrderVoucherDescription != null ? ViewBag.OrderVoucherDescription.ToString() : "";
+    string shippingVoucherDescription = ViewBag.ShippingVoucherDescription != null ? ViewBag.ShippingVoucherDescription.ToString() : "";
+    string affiliateCode = ViewBag.AffiliateCode != null ? ViewBag.AffiliateCode.ToString() : "";
+}
+
+<div class="checkout">
+    @if (cart.Count > 0)
+    {
+    <div class="container" id="checkout_giohang">
+        <h3>Giỏ hàng của bạn</h3>
+        <div class="table-responsive checkout-right animated wow slideInUp" data-wow-delay=".5s" id="checkout_cartor">
+            <table class="timetable_sub">
+                <thead>
+                    <tr>
+                        <th>Xóa</th>
+                        <th>Hình ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Số lượng</th>
+                        <th>Giá</th>
+                        <th>Giảm giá</th>
+                        <th>Thành tiền</th>
+                        <th>Màu</th>
+                        <th>Size</th>
+                    </tr>
+                </thead>
+                @foreach (var item in cart)
+                {
+                    <tr class="rem1">
+                        <td class="invert-closeb">
+                            <div class="rem" style="width:100%">
+                                <button type="button" data-masp="@item.MaSP" class="deletecartitem" style="background-color:white;border:none">
+                                    <div class="close1" style="margin:0 auto;position: initial !important;" > </div>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="invert-image">
+                            <a href="@Url.Action("Single", "Products", new { id = item.MaSP })"><img src="@Url.Content("../../Content/images/" + item.HinhAnh)" alt="" class="img-responsive" /></a>
+                        </td>
+                        <td class="invert">@item.TenSP</td>
+                        <td class="invert">
+                            <div class="quantity">
+                                <div class="quantity-select">
+                                    <select class="changeitemcart form-control entry value" data-masp="@item.MaSP" onchange="SuaGioHang(@item.MaSP,$(this).val())">
+                                       @for (int i = 1; i <= 6; i++)
+                                       {
+                                           if (i == item.SoLuong)
+                                           {
+                                            <option value="@i" selected="selected">@i</option>
+                                           }
+                                           else
+                                           {
+                                            <option value="@i">@i</option>
+                                           }
+
+                                       }
+                                    </select>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <td class="invert">
+                            @if (item.GiamGia > 0)
+                            {
+                                <span style="text-decoration:line-through;color:gray">@item.DonGia.Value.ToString("#,##")</span><br />
+                                <span style="color:red;font-weight:bold">@((item.DonGia * (1 - (decimal)item.GiamGia)).Value.ToString("#,##"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.DonGia.Value.ToString("#,##")</span>
+                            }
+                        </td>
+                        <td class="invert">
+                            @if (item.GiamGia > 0)
+                            {
+                                <span>@((item.GiamGia * 100).ToString("0"))%</span>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td>
+                        <td class="invert">
+                            @{decimal? t = item.SoLuong * (item.DonGia * (1 - (decimal)item.GiamGia));}
+                            <span style="color:red;font-weight:bold">@t.Value.ToString("#,##")</span>
+                        </td>
+                    <td class="invert">@item.MauSac</td>
+                    <td class="invert">@item.Size</td>
+                    </tr>
+                    
+                            }
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td>Tổng</td>
+                    <td>@ViewBag.TongTien.ToString("#,##")</td>
+                </tr>
+               
+
+            </table>
+        </div>
+       
+        <div class="checkout-left">
+
+            @*<div class="checkout-right-basket animated wow slideInRight" data-wow-delay=".5s" style="margin: 0em 0 0 0em;">
+                <a href="~/Products"><span class="glyphicon glyphicon-menu-left" aria-hidden="true"></span>Mua hàng tiếp</a>
+            </div>*@
+            @if (Session["login"] != null)
+            {
+            <div style="float:right">
+                <a class="checkoutrightnext" id="thanhtoanclick">Thanh toán</a>
+            </div>
+            }
+            else
+            {
+                <div style="float:right">
+                    <a class="checkoutrightnext" data-toggle="modal" data-target="#myModal4">Thanh toán</a>
+                </div>
+            }
+            <div class="clearfix"> </div>
+        </div>
+    </div>
+    }
+    else
+    {
+        <div class="container" id="checkout_giohang">
+            <h3>Giỏ hàng của bạn trống</h3>
+            <script>
+                $(document).ready(function () {
+                    $('#checkout_thongtin').hide();
+                });
+            </script>
+        </div>
+    }
+    @* thông tin thanh toán *@
+
+    @if (Model.TenDangNhap != null)
+    {
+    <div class="container col-md-8" id="checkout_thongtin" style="margin:0 auto;float:none !important">
+        <h3>Thông tin thanh toán</h3>
+        <div class="form-horizontal">
+
+            <div class="form-group">
+                <label class = "control-label col-md-3 labell">Họ tên:</label>(*)
+                <div class="col-md-12">
+                    <input type="text" id="HoTen"  value="@Model.HoTen" class="form-control" />
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.DienThoai, htmlAttributes: new { @class = "control-label col-md-3 labell" })<span>(*)</span>
+                <div class="col-md-12">
+                    @Html.EditorFor(model => model.DienThoai, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.DienThoai, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-3 labell" }) <span>(*)</span>
+                <div class="col-md-12">
+                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Nơi giao</label><span>(*)</span>
+                <div class="col-md-12">
+                    <input type="text" id="NoiGiao" name="noigiao" class="form-control" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Tỉnh/Thành phố</label><span>(*)</span>
+                <div class="col-md-12">
+                    <select id="TinhThanh" class="form-control"></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Quận/Huyện</label><span>(*)</span>
+                <div class="col-md-12">
+                    <select id="QuanHuyen" class="form-control"></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Phí ship</label>
+                <div class="col-md-12">
+                    <input type="text" id="PhiShip" class="form-control" value="20000" readonly />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Voucher đơn hàng</label>
+                <div class="col-md-12">
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input type="text" id="OrderVoucherCode" class="form-control" placeholder="Nhập mã giảm đơn" value="@orderVoucherCode" />
+                        <button type="button" id="applyOrderVoucherBtn" class="btn btn-primary">Áp dụng</button>
+                        <button type="button" id="removeOrderVoucherBtn" class="btn btn-default">Bỏ mã</button>
+                    </div>
+                    <small id="orderVoucherMessage" class="text-info">@orderVoucherDescription</small>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Voucher phí ship</label>
+                <div class="col-md-12">
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input type="text" id="ShippingVoucherCode" class="form-control" placeholder="Nhập mã giảm ship" value="@shippingVoucherCode" />
+                        <button type="button" id="applyShippingVoucherBtn" class="btn btn-primary">Áp dụng</button>
+                        <button type="button" id="removeShippingVoucherBtn" class="btn btn-default">Bỏ mã</button>
+                    </div>
+                    <small id="shippingVoucherMessage" class="text-info">@shippingVoucherDescription</small>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Voucher có sẵn</label>
+                <div class="col-md-12">
+                    <div class="voucher-suggestion-box" id="voucherSuggestionBox">
+                        <div class="voucher-suggestion-title">Gợi ý combo tối ưu</div>
+                        <div class="voucher-suggestion-grid">
+                            <div class="voucher-suggestion-item">
+                                <div class="voucher-suggestion-label">Giảm đơn tốt nhất</div>
+                                <div id="suggestOrderText" class="voucher-suggestion-text">Đang tải...</div>
+                                <button type="button" id="applySuggestedOrderBtn" class="btn btn-xs btn-success">Áp dụng gợi ý</button>
+                            </div>
+                            <div class="voucher-suggestion-item">
+                                <div class="voucher-suggestion-label">Giảm ship tốt nhất</div>
+                                <div id="suggestShippingText" class="voucher-suggestion-text">Đang tải...</div>
+                                <button type="button" id="applySuggestedShippingBtn" class="btn btn-xs btn-success">Áp dụng gợi ý</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <strong>Voucher giảm đơn (ưu tiên lợi nhất):</strong>
+                        <div id="orderVoucherCards" class="voucher-card-list"></div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <strong>Voucher giảm ship (ưu tiên lợi nhất):</strong>
+                        <div id="shippingVoucherCards" class="voucher-card-list"></div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <strong>Ưu đãi dành riêng cho bạn:</strong>
+                        <div id="checkoutBundleOffers" class="bundle-offer-list"></div>
+                        <small id="bundleOfferMessage" class="text-info"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Mã giới thiệu AFF</label>
+                <div class="col-md-12">
+                    <input type="text" id="AffiliateCode" class="form-control" placeholder="Nhập mã AFF bạn bè" value="@affiliateCode" />
+                    <small id="affiliateMessage" class="text-info">Nhập mã để được giảm 2% giá trị đơn hàng. Người giới thiệu nhận 1% điểm.</small>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Tạm tính</label>
+                <div class="col-md-12">
+                    <span id="TamTinh" style="font-weight:bold"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Giảm voucher đơn</label>
+                <div class="col-md-12">
+                    <span id="GiamVoucherDon" style="font-weight:bold;color:#2e7d32"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Ưu đãi hạng (đơn)</label>
+                <div class="col-md-12">
+                    <span id="GiamHangThanhVienDon" style="font-weight:bold;color:#2e7d32">-0 VNĐ</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Giảm voucher ship</label>
+                <div class="col-md-12">
+                    <span id="GiamVoucherShip" style="font-weight:bold;color:#2e7d32"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Hạng thành viên</label>
+                <div class="col-md-12">
+                    <span id="HangThanhVien" style="font-weight:bold;color:#0f172a">Member</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Ưu đãi hạng (ship)</label>
+                <div class="col-md-12">
+                    <span id="GiamHangThanhVienShip" style="font-weight:bold;color:#2e7d32">-0 VNĐ</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Giảm AFF</label>
+                <div class="col-md-12">
+                    <span id="GiamAFF" style="font-weight:bold;color:#2e7d32">-0 VNĐ</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Điểm AFF nhận được</label>
+                <div class="col-md-12">
+                    <span id="AFFPoints" style="font-weight:bold;color:#0f172a">0</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Tổng tiền</label>
+                <div class="col-md-12">
+                    <span id="TongTien" style="font-weight:bold;color:red"></span>
+                </div>
+            </div>
+            <script>
+$(document).ready(function() {
+    $('#checkout_thongtin').hide();
+    $('#thanhtoanclick').click(function () {
+        $('#checkout_giohang').slideUp();
+        $('#checkout_thongtin').slideDown();
+    });
+
+                var tongHang = @tongTienHang;
+                var giamVoucherDon = @orderVoucherDiscount;
+                var giamVoucherShip = @shippingVoucherDiscount;
+                var maVoucherDon = '@orderVoucherCode';
+                var maVoucherShip = '@shippingVoucherCode';
+                var giamAFF = 0;
+                var maAFF = '@affiliateCode';
+                var affPoints = 0;
+                var giamHangThanhVienDon = 0;
+                var hangThanhVien = 'Member';
+                var giamHangThanhVienShip = 0;
+                var bundleOfferVariantMap = {};
+
+    // Bảng phí ship chi tiết theo mã quận/huyện (code lấy từ provinces.json)
+    var phiShipChiTiet = {
+        // Hà Nội
+        1: { "default": 20000 }, // Ba Đình
+        2: { "default": 25000 }, // Hoàn Kiếm
+        3: { "default": 25000 }, // Tây Hồ
+        4: { "default": 25000 }, // Long Biên
+        5: { "default": 25000 }, // Cầu Giấy
+        6: { "default": 25000 }, // Đống Đa
+        7: { "default": 25000 }, // Hai Bà Trưng
+        8: { "default": 25000 }, // Hoàng Mai
+        9: { "default": 25000 }, // Thanh Xuân
+        // TP.HCM
+        760: { "default": 25000 }, // Quận 1
+        761: { "default": 25000 }, // Quận 12
+        764: { "default": 25000 }, // Gò Vấp
+        765: { "default": 25000 }, // Bình Thạnh
+        766: { "default": 25000 }, // Tân Bình
+        767: { "default": 25000 }, // Tân Phú
+        768: { "default": 25000 }, // Phú Nhuận
+        769: { "default": 25000 }, // Quận 2
+        770: { "default": 25000 }, // Quận 3
+        771: { "default": 25000 }, // Quận 10
+        772: { "default": 25000 }, // Quận 11
+        773: { "default": 25000 }, // Quận 4
+        774: { "default": 25000 }, // Quận 5
+        775: { "default": 25000 }, // Quận 6
+        776: { "default": 25000 }, // Quận 8
+        777: { "default": 25000 }, // Bình Tân
+        778: { "default": 25000 }, // Quận 7
+        783: { "default": 25000 }, // Củ Chi
+        784: { "default": 25000 }, // Hóc Môn
+        785: { "default": 25000 }, // Bình Chánh
+        786: { "default": 25000 }, // Nhà Bè
+        787: { "default": 25000 }, // Cần Giờ
+        // Đà Nẵng
+        490: { "default": 25000 }, // Hải Châu
+        491: { "default": 25000 }, // Thanh Khê
+        492: { "default": 25000 }, // Sơn Trà
+        493: { "default": 25000 }, // Ngũ Hành Sơn
+        494: { "default": 25000 }, // Liên Chiểu
+        495: { "default": 25000 }, // Cẩm Lệ
+        // Cần Thơ
+        916: { "default": 25000 }, // Ninh Kiều
+        917: { "default": 25000 }, // Ô Môn
+        918: { "default": 25000 }, // Bình Thủy
+        919: { "default": 25000 }, // Cái Răng
+        923: { "default": 25000 }, // Thốt Nốt
+        // Hải Phòng
+        303: { "default": 25000 }, // Hồng Bàng
+        304: { "default": 25000 }, // Ngô Quyền
+        305: { "default": 25000 }, // Lê Chân
+        306: { "default": 25000 }, // Hải An
+        307: { "default": 25000 }, // Kiến An
+        308: { "default": 25000 }, // Đồ Sơn
+        309: { "default": 25000 }, // Dương Kinh
+        // ... bạn có thể bổ sung thêm mã quận/huyện khác ở đây
+    };
+    function getPhiShip() {
+        return parseInt($('#PhiShip').val()) || 0;
+    }
+
+    function dinhDangTien(value) {
+        return (value || 0).toLocaleString('vi-VN') + ' VNĐ';
+    }
+
+    function capNhatTongTien() {
+        var phiShip = getPhiShip();
+        var phiShipSauVoucher = phiShip - giamVoucherShip;
+        if (phiShipSauVoucher < 0) {
+            phiShipSauVoucher = 0;
+        }
+
+        var phiShipSauHang = phiShipSauVoucher - giamHangThanhVienShip;
+        if (phiShipSauHang < 0) {
+            phiShipSauHang = 0;
+        }
+
+        var tongThanhToan = tongHang + phiShipSauHang - giamVoucherDon - giamHangThanhVienDon - giamAFF;
+        if (tongThanhToan < 0) {
+            tongThanhToan = 0;
+        }
+
+        $('#TamTinh').text(dinhDangTien(tongHang));
+        $('#GiamVoucherDon').text('-' + dinhDangTien(giamVoucherDon));
+        $('#GiamHangThanhVienDon').text('-' + dinhDangTien(giamHangThanhVienDon));
+        $('#GiamVoucherShip').text('-' + dinhDangTien(giamVoucherShip));
+        $('#HangThanhVien').text(hangThanhVien || 'Member');
+        $('#GiamHangThanhVienShip').text('-' + dinhDangTien(giamHangThanhVienShip));
+        $('#GiamAFF').text('-' + dinhDangTien(giamAFF));
+        $('#AFFPoints').text((affPoints || 0).toLocaleString('vi-VN'));
+        $('#TongTien').text(dinhDangTien(tongThanhToan));
+    }
+
+    function capNhatThongBao($el, message, success) {
+        $el.text(message || '');
+        $el.toggleClass('text-danger', success === false);
+        $el.toggleClass('text-info', success !== false);
+    }
+
+    function renderVoucherCards(targetId, vouchers, category) {
+        var html = '';
+        if (!vouchers || vouchers.length === 0) {
+            html = '<div class="voucher-empty">Chưa có voucher phù hợp.</div>';
+            $(targetId).html(html);
+            return;
+        }
+
+        vouchers.forEach(function(v) {
+            var benefit = (v.estimatedBenefit || 0).toLocaleString('vi-VN') + 'đ';
+            var minOrder = (v.minOrderValue || 0).toLocaleString('vi-VN') + 'đ';
+            var disabled = v.isApplicable ? '' : 'disabled';
+            var btnText = v.isApplicable ? 'Chọn voucher này' : 'Chưa đủ điều kiện';
+            var statusClass = v.isApplicable ? 'voucher-status-ok' : 'voucher-status-warn';
+            html += '<div class="voucher-card">'
+                + '<div class="voucher-card-thumb"><img src="' + (v.imageUrl || '/Content/images/coupons.jpg') + '" alt="voucher" /></div>'
+                + '<div class="voucher-card-body">'
+                + '<div class="voucher-card-title">' + (v.name || v.code) + ' (' + v.code + ')</div>'
+                + '<div class="voucher-card-desc">' + (v.description || '') + '</div>'
+                + '<div class="voucher-card-meta">Loi toi da hien tai: <strong>' + benefit + '</strong></div>'
+                + '<div class="voucher-card-meta">Don toi thieu: ' + minOrder + '</div>'
+                + '<div class="voucher-card-meta">' + (v.usageText || '') + '</div>'
+                + '<div class="voucher-card-badge ' + statusClass + '">' + (v.statusText || (v.isApplicable ? 'Có thể áp dụng' : 'Chưa đủ điều kiện')) + '</div>'
+                + '<button type="button" class="btn btn-xs btn-success choose-voucher" data-category="' + category + '" data-code="' + v.code + '" ' + disabled + '>' + btnText + '</button>'
+                + '</div>'
+                + '</div>';
+        });
+
+        $(targetId).html(html);
+    }
+
+    function htmlEncode(text) {
+        return $('<div/>').text(text || '').html();
+    }
+
+    function renderBundleOffers(offers) {
+        var html = '';
+        bundleOfferVariantMap = {};
+        
+        if (!offers || offers.length === 0) {
+            console.log('No bundle offers to render');
+            html = '<div class="voucher-empty">Hiện chưa có ưu đãi tặng kèm phù hợp.</div>';
+            $('#checkoutBundleOffers').html(html);
+            return;
+        }
+
+        console.log('Rendering', offers.length, 'bundle offers');
+
+        offers.forEach(function (offer) {
+            var offerPrice = (offer.offerPrice || 0).toLocaleString('vi-VN') + 'đ';
+            var originalPrice = (offer.originalPrice || 0).toLocaleString('vi-VN') + 'đ';
+            var minOrder = (offer.minOrderValue || 0).toLocaleString('vi-VN') + 'đ';
+            var disabled = (offer.eligible && !offer.alreadyAdded) ? '' : 'disabled';
+            var btnText = offer.alreadyAdded ? 'Đã thêm' : (offer.buttonText || 'Lấy ngay');
+            var subText = offer.subtitle || ('Đơn từ ' + minOrder);
+            var hasVariants = !!offer.hasVariants;
+            bundleOfferVariantMap[offer.id] = offer.variants || [];
+
+            if (!offer.eligible) {
+                subText = 'Cần thêm ' + (offer.missingAmount || 0).toLocaleString('vi-VN') + 'đ để nhận';
+            }
+
+            var colorOptions = '';
+            if (hasVariants) {
+                var colorSet = {};
+                (offer.variants || []).forEach(function (v) {
+                    var c = (v.color || '').trim();
+                    if (c && !colorSet[c]) {
+                        colorSet[c] = true;
+                        colorOptions += '<option value="' + htmlEncode(c) + '">' + htmlEncode(c) + '</option>';
+                    }
+                });
+            }
+
+            html += '<div class="bundle-offer-card">'
+                + '<div class="bundle-offer-thumb">'
+                + '<img src="' + (offer.imageUrl || '/Content/images/no-image.png') + '" alt="offer" />'
+                + '</div>'
+                + '<div class="bundle-offer-body">'
+                + '<div class="bundle-offer-top">'
+                + '<span class="bundle-offer-badge">' + htmlEncode(offer.badgeText || '-100%') + '</span>'
+                + '<span class="bundle-offer-min">' + htmlEncode(subText) + '</span>'
+                + '</div>'
+                + '<div class="bundle-offer-name">' + htmlEncode(offer.productName || '') + '</div>'
+                + '<div class="bundle-offer-price">'
+                + '<span class="bundle-offer-current">' + offerPrice + '</span>'
+                + '<span class="bundle-offer-old">' + originalPrice + '</span>'
+                + '</div>'
+                + (hasVariants
+                    ? '<div class="bundle-offer-variant-row">'
+                        + '<select class="form-control input-sm bundle-variant-color" data-offer-id="' + htmlEncode(offer.id || '') + '">' + colorOptions + '</select>'
+                        + '<select class="form-control input-sm bundle-variant-size" data-offer-id="' + htmlEncode(offer.id || '') + '"></select>'
+                        + '</div>'
+                    : '')
+                + '<button type="button" onclick="return false;" class="btn btn-sm btn-success bundle-offer-btn" data-offer-id="' + htmlEncode(offer.id || '') + '" ' + disabled + '>' + htmlEncode(btnText) + '</button>'
+                + '</div>'
+                + '</div>';
+        });
+
+        $('#checkoutBundleOffers').html(html);
+
+        $('.bundle-variant-color').each(function () {
+            refreshBundleSizeOptions($(this).data('offer-id'));
+        });
+    }
+
+    function refreshBundleSizeOptions(offerId) {
+        var variants = bundleOfferVariantMap[offerId] || [];
+        var $color = $('.bundle-variant-color[data-offer-id="' + offerId + '"]');
+        var $size = $('.bundle-variant-size[data-offer-id="' + offerId + '"]');
+        if ($color.length === 0 || $size.length === 0) {
+            return;
+        }
+
+        var selectedColor = $color.val();
+        var sizeOptions = '';
+        variants.forEach(function (v) {
+            if ((v.color || '').trim() === (selectedColor || '').trim()) {
+                sizeOptions += '<option value="' + (v.id || 0) + '">' + (v.size || '') + ' (còn ' + (v.stock || 0) + ')</option>';
+            }
+        });
+
+        $size.html(sizeOptions);
+    }
+
+    function taiUuDaiMuaKem() {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetCheckoutBundleOffers", "Home")',
+            success: function (res) {
+                console.log('GetCheckoutBundleOffers response:', res);
+                if (!res || !res.success) {
+                    console.warn('Bundle offers response failed or empty:', res);
+                    $('#checkoutBundleOffers').html('<div class="voucher-empty">Không thể tải ưu đãi lúc này.</div>');
+                    return;
+                }
+
+                renderBundleOffers(res.offers || []);
+            },
+            error: function (xhr, status, error) {
+                console.error('GetCheckoutBundleOffers error:', status, error, xhr.responseText);
+                $('#checkoutBundleOffers').html('<div class="voucher-empty">Lỗi tải ưu đãi.</div>');
+            }
+        });
+    }
+
+    function taiVoucherCoSan() {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetVoucherOptions", "Home")',
+            data: { shippingFee: getPhiShip() },
+            success: function (res) {
+                if (!res || !res.success) {
+                    return;
+                }
+                renderVoucherCards('#orderVoucherCards', res.orderVouchers, 'Order');
+                renderVoucherCards('#shippingVoucherCards', res.shippingVouchers, 'Shipping');
+            }
+        });
+
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetVoucherSuggestions", "Home")',
+            data: { shippingFee: getPhiShip() },
+            success: function (res) {
+                if (!res || !res.success) {
+                    return;
+                }
+
+                if (res.orderBest) {
+                    $('#suggestOrderText').html((res.orderBest.code || '') + ' - ' + (res.orderBest.name || '') + ' (' + (res.orderBest.benefit || 0).toLocaleString('vi-VN') + 'đ)');
+                    $('#applySuggestedOrderBtn').data('code', res.orderBest.code || '');
+                    $('#applySuggestedOrderBtn').prop('disabled', false);
+                } else {
+                    $('#suggestOrderText').text('Không có voucher phù hợp.');
+                    $('#applySuggestedOrderBtn').prop('disabled', true);
+                }
+
+                if (res.shippingBest) {
+                    $('#suggestShippingText').html((res.shippingBest.code || '') + ' - ' + (res.shippingBest.name || '') + ' (' + (res.shippingBest.benefit || 0).toLocaleString('vi-VN') + 'đ)');
+                    $('#applySuggestedShippingBtn').data('code', res.shippingBest.code || '');
+                    $('#applySuggestedShippingBtn').prop('disabled', false);
+                } else {
+                    $('#suggestShippingText').text('Không có voucher phù hợp.');
+                    $('#applySuggestedShippingBtn').prop('disabled', true);
+                }
+            }
+        });
+    }
+
+    function dongBoTomTatThanhToan() {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("CheckoutSummary", "Home")',
+            data: { shippingFee: getPhiShip(), affiliateCode: ($('#AffiliateCode').val() || '').trim() },
+            success: function (res) {
+                if (!res || !res.success) {
+                    return;
+                }
+
+                tongHang = res.subTotal || 0;
+                giamVoucherDon = res.orderDiscountAmount || 0;
+                giamVoucherShip = res.shippingDiscountAmount || 0;
+                maVoucherDon = res.orderVoucherCode || '';
+                maVoucherShip = res.shippingVoucherCode || '';
+                giamAFF = res.affiliateDiscountAmount || 0;
+                maAFF = res.affiliateCode || '';
+                affPoints = res.affiliatePointsAwarded || 0;
+                hangThanhVien = res.memberTierName || 'Member';
+                giamHangThanhVienDon = res.memberOrderDiscountAmount || 0;
+                giamHangThanhVienShip = res.memberShippingDiscountAmount || 0;
+
+                $('#OrderVoucherCode').val(maVoucherDon);
+                $('#ShippingVoucherCode').val(maVoucherShip);
+                $('#AffiliateCode').val(maAFF);
+                if (res.orderVoucherDescription) {
+                    capNhatThongBao($('#orderVoucherMessage'), res.orderVoucherDescription, true);
+                }
+                if (res.shippingVoucherDescription) {
+                    capNhatThongBao($('#shippingVoucherMessage'), res.shippingVoucherDescription, true);
+                }
+                capNhatThongBao($('#affiliateMessage'), res.affiliateMessage || '', res.affiliateDiscountAmount > 0);
+
+                capNhatTongTien();
+                taiVoucherCoSan();
+                taiUuDaiMuaKem();
+            }
+        });
+    }
+
+    function apVoucher(code, category) {
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("ApplyVoucher", "Home")',
+            data: {
+                voucherCode: code,
+                voucherCategory: category,
+                applySource: 'Selectable',
+                shippingFee: getPhiShip()
+            },
+            success: function (res) {
+                if (!res) {
+                    return;
+                }
+
+                if (category === 'Shipping') {
+                    giamVoucherShip = res.discountAmount || 0;
+                    maVoucherShip = res.voucherCode || '';
+                    $('#ShippingVoucherCode').val(maVoucherShip);
+                    capNhatThongBao($('#shippingVoucherMessage'), res.message, res.success);
+                } else {
+                    giamVoucherDon = res.discountAmount || 0;
+                    maVoucherDon = res.voucherCode || '';
+                    $('#OrderVoucherCode').val(maVoucherDon);
+                    capNhatThongBao($('#orderVoucherMessage'), res.message, res.success);
+                }
+                dongBoTomTatThanhToan();
+            }
+        });
+    }
+
+    function boVoucher(category) {
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("RemoveVoucher", "Home")',
+            data: { voucherCategory: category },
+            success: function (res) {
+                if (!res || !res.success) {
+                    return;
+                }
+
+                if (category === 'Shipping') {
+                    giamVoucherShip = 0;
+                    maVoucherShip = '';
+                    $('#ShippingVoucherCode').val('');
+                    capNhatThongBao($('#shippingVoucherMessage'), res.message, true);
+                } else {
+                    giamVoucherDon = 0;
+                    maVoucherDon = '';
+                    $('#OrderVoucherCode').val('');
+                    capNhatThongBao($('#orderVoucherMessage'), res.message, true);
+                }
+                dongBoTomTatThanhToan();
+            }
+        });
+    }
+
+    window.SuaGioHang = function(masanpham, soluong) {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("UpdateItemCart","Home")',
+            data: {
+                maSP: masanpham,
+                sl: soluong
+            },
+            success: function (ketqua) {
+                $('#checkout_cartor').html(ketqua);
+                dongBoTomTatThanhToan();
+            }
+        });
+    };
+
+    $(document).on('click', '.deletecartitem', function () {
+        var maSP = $(this).data('masp');
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("DeleteItemCart","Home")',
+            data: { maSP: maSP },
+            success: function (ketqua) {
+                $('#checkout_cartor').html(ketqua);
+                dongBoTomTatThanhToan();
+            }
+        });
+    });
+
+    $.getJSON('/Content/data/provinces.json', function(data) {
+        var tinhSelect = $('#TinhThanh');
+        var quanSelect = $('#QuanHuyen');
+        tinhSelect.empty();
+        data.forEach(function(tinh) {
+            tinhSelect.append('<option value="' + tinh.code + '">' + tinh.name + '</option>');
+        });
+        // Khi chọn tỉnh, cập nhật quận/huyện
+        tinhSelect.change(function() {
+            var provinceCode = $(this).val();
+            var tinhObj = data.find(function(t) { return t.code == provinceCode; });
+            quanSelect.empty();
+            if (tinhObj && tinhObj.districts) {
+                tinhObj.districts.forEach(function(q) {
+                    quanSelect.append('<option value="' + q.code + '">' + q.name + '</option>');
+                });
+            }
+            quanSelect.trigger('change');
+        });
+        // Khi chọn quận/huyện, lấy phí ship chi tiết nếu có, không thì mặc định 40.000
+        quanSelect.change(function() {
+            var quanCode = $(this).val();
+            var phiShip = 40000;
+            if (phiShipChiTiet[quanCode]) {
+                phiShip = phiShipChiTiet[quanCode]["default"];
+            }
+            $('#PhiShip').val(phiShip);
+            dongBoTomTatThanhToan();
+        });
+        tinhSelect.trigger('change');
+    });
+
+    $('#applyOrderVoucherBtn').click(function () {
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("ApplyVoucher", "Home")',
+            data: {
+                voucherCode: ($('#OrderVoucherCode').val() || '').trim(),
+                voucherCategory: 'Order',
+                applySource: 'Manual',
+                shippingFee: getPhiShip()
+            },
+            success: function (res) {
+                if (!res) { return; }
+                giamVoucherDon = res.discountAmount || 0;
+                maVoucherDon = res.voucherCode || '';
+                $('#OrderVoucherCode').val(maVoucherDon);
+                capNhatThongBao($('#orderVoucherMessage'), res.message, res.success);
+                dongBoTomTatThanhToan();
+            }
+        });
+    });
+
+    $('#applyShippingVoucherBtn').click(function () {
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("ApplyVoucher", "Home")',
+            data: {
+                voucherCode: ($('#ShippingVoucherCode').val() || '').trim(),
+                voucherCategory: 'Shipping',
+                applySource: 'Manual',
+                shippingFee: getPhiShip()
+            },
+            success: function (res) {
+                if (!res) { return; }
+                giamVoucherShip = res.discountAmount || 0;
+                maVoucherShip = res.voucherCode || '';
+                $('#ShippingVoucherCode').val(maVoucherShip);
+                capNhatThongBao($('#shippingVoucherMessage'), res.message, res.success);
+                dongBoTomTatThanhToan();
+            }
+        });
+    });
+
+    $('#removeOrderVoucherBtn').click(function () {
+        boVoucher('Order');
+    });
+
+    $('#removeShippingVoucherBtn').click(function () {
+        boVoucher('Shipping');
+    });
+
+    $('#applySuggestedOrderBtn').click(function () {
+        var code = $(this).data('code') || '';
+        if (code) {
+            apVoucher(code, 'Order');
+        }
+    });
+
+    $('#applySuggestedShippingBtn').click(function () {
+        var code = $(this).data('code') || '';
+        if (code) {
+            apVoucher(code, 'Shipping');
+        }
+    });
+
+    $(document).on('click', '.choose-voucher', function () {
+        var category = $(this).data('category');
+        var code = $(this).data('code');
+        apVoucher(code, category);
+    });
+
+    $(document).on('click', '.bundle-offer-btn', function (e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') {
+                e.stopImmediatePropagation();
+            }
+        }
+
+        var offerId = $(this).data('offer-id') || '';
+        if (!offerId) {
+            return false;
+        }
+
+        var variantId = null;
+        var variants = bundleOfferVariantMap[offerId] || [];
+        if (variants.length > 0) {
+            variantId = parseInt($('.bundle-variant-size[data-offer-id="' + offerId + '"]').val() || '0');
+            if (!variantId) {
+                capNhatThongBao($('#bundleOfferMessage'), 'Vui lòng chọn màu và size trước khi lấy ưu đãi.', false);
+                return false;
+            }
+        }
+
+        var $btn = $(this);
+        $btn.prop('disabled', true);
+
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("AddCheckoutBundleOffer", "Home")',
+            data: { offerId: offerId, variantId: variantId },
+            success: function (res) {
+                if (!res || !res.success) {
+                    capNhatThongBao($('#bundleOfferMessage'), res && res.message ? res.message : 'Không thể thêm ưu đãi.', false);
+                    taiUuDaiMuaKem();
+                    return;
+                }
+
+                capNhatThongBao($('#bundleOfferMessage'), res.message || 'Đã thêm ưu đãi vào giỏ hàng.', true);
+                
+                // Cập nhật tổng tiền, voucher, và danh sách ưu đãi (không gọi refresh cart table để tránh vỡ DOM)
+                setTimeout(function () {
+                    dongBoTomTatThanhToan();
+                }, 100);
+            },
+            error: function () {
+                capNhatThongBao($('#bundleOfferMessage'), 'Không thể thêm ưu đãi lúc này.', false);
+                taiUuDaiMuaKem();
+            }
+        });
+
+        return false;
+    });
+
+    $(document).on('change', '.bundle-variant-color', function () {
+        refreshBundleSizeOptions($(this).data('offer-id'));
+    });
+
+    window.dongBoTomTatThanhToan = function () {
+        dongBoTomTatThanhToan();
+    };
+
+    capNhatTongTien();
+    taiVoucherCoSan();
+    taiUuDaiMuaKem();
+});
+</script>
+            <div class="form-group">
+                <label class="control-label col-md-3 labell">Phương thức thanh toán</label><span>(*)</span>
+                <div class="col-md-12">
+                    <select id="PhuongThucThanhToan" class="form-control">
+                        <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                        <option value="Bank">Chuyển khoản ngân hàng</option>
+                        <option value="EWallet">Ví điện tử</option>
+                        <option value="VietQR">Chuyển khoản nhanh qua VietQR</option>
+                        <option value="VNPay">Thanh toán qua cổng VNPay</option>
+                    </select>
+                </div>
+            </div>
+            <div class="checkout-left">
+                    <div style="float:right">
+                        <a class="checkoutrightnext" id="dathangngay">Thanh toán</a>
+                    </div>
+               
+                <div class="clearfix"> </div>
+                <p id="thongbaockin" class="text-danger"></p>
+            </div>
+        </div>
+
+        <!-- VietQR Modal -->
+        <div class="modal fade" id="vietqrModal" tabindex="-1" role="dialog" aria-labelledby="vietqrModalLabel" aria-hidden="true" data-backdrop="static">
+            <div class="modal-dialog modal-md" role="document" style="margin-top: 60px;">
+                <div class="modal-content" style="border-radius:16px; border:none; box-shadow:0 10px 30px rgba(0,0,0,0.15); overflow:hidden;">
+                    <div class="modal-header" style="background:#1e3a8a; color:#fff; border-bottom:none; padding:18px 24px; position:relative;">
+                        <h4 class="modal-title" id="vietqrModalLabel" style="font-weight:700; font-size:18px; margin:0; display:inline-block; color:white;">Thanh toán đơn hàng qua VietQR</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:#fff; opacity:0.8; font-size:24px; position:absolute; right:20px; top:12px; background:none; border:none;">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding:24px; background:#f8fafc; text-align:center;">
+                        <div style="margin-bottom:18px; font-size:14px; color:#475569;">
+                            Vui lòng quét mã QR dưới đây bằng ứng dụng ngân hàng của bạn để thanh toán:
+                        </div>
+                        
+                        <!-- QR Container -->
+                        <div style="background:#fff; border-radius:12px; padding:16px; display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,0.05); margin-bottom:20px; border:1px solid #e2e8f0;">
+                            <img id="vietqrImg" src="" alt="VietQR Code" style="width:260px; height:260px; object-fit:contain; display:block; margin:0 auto;" />
+                        </div>
+                        
+                        <!-- Bank Info Table -->
+                        <div class="text-left" style="background:#fff; border-radius:12px; padding:16px; border:1px solid #e2e8f0; font-size:14px; line-height:1.6; max-width:340px; margin:0 auto;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
+                                <span style="color:#64748b;">Ngân hàng:</span>
+                                <strong style="color:#0f172a;">Sacombank</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
+                                <span style="color:#64748b;">Số tài khoản:</span>
+                                <strong style="color:#0f172a; cursor:pointer;" onclick="navigator.clipboard.writeText('070133207722'); alert('Đã sao chép số tài khoản!');" title="Click để sao chép">070133207722 <i class="fa fa-copy" style="font-size:12px; color:#3b82f6; margin-left:4px;"></i></strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
+                                <span style="color:#64748b;">Chủ tài khoản:</span>
+                                <strong style="color:#0f172a;">KS SPORT </strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
+                                <span style="color:#64748b;">Số tiền:</span>
+                                <strong style="color:#b91c1c; font-size:16px;" id="vietqrAmount">0 đ</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding-bottom:2px;">
+                                <span style="color:#64748b;">Nội dung CK:</span>
+                                <strong style="color:#1e3a8a; cursor:pointer;" id="vietqrContent" onclick="navigator.clipboard.writeText($(this).text().trim()); alert('Đã sao chép nội dung!');" title="Click để sao chép">PAY <i class="fa fa-copy" style="font-size:12px; color:#3b82f6; margin-left:4px;"></i></strong>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top:20px; font-size:12px; color:#94a3b8; display:flex; align-items:center; justify-content:center; gap:6px;">
+                            <i class="fa fa-lock" style="color:#10b981;"></i> Giao dịch bảo mật & an toàn qua VietQR
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="background:#f1f5f9; border-top:none; padding:14px 24px; display:flex; justify-content:center; margin: 0;">
+                        <button type="button" class="btn btn-default" data-dismiss="modal" style="border-radius:8px; font-weight:600; padding:8px 20px; border:1px solid #cbd5e1; background:#fff;" id="btnVietQRClose">Xem lịch sử đơn hàng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            $(document).ready(function () {
+                $('#dathangngay').click(function () {
+                    hoten = $('#HoTen').val();
+                    dienthoai = $('#DienThoai').val();
+                    email = $('#Email').val();
+                    noig = $('#NoiGiao').val();
+                    var phuongthuc = $('#PhuongThucThanhToan').val();
+                    loick = 0;
+                    if (hoten == "" || dienthoai == "" || email == "" || noig == "") {
+                        loick++;
+                        $('#thongbaockin').text("(*) Không được để trống");
+                    }
+                    if (loick == 0) {
+                        $.ajax({
+                            type: 'Get',
+                            url: '@Url.Action("DatHang","Home")',
+                            data: {
+                                noigiaoSP: noig,
+                                phuongthuc: phuongthuc,
+                                orderVoucherCode: ($('#OrderVoucherCode').val() || '').trim(),
+                                shippingVoucherCode: ($('#ShippingVoucherCode').val() || '').trim(),
+                                affiliateCode: ($('#AffiliateCode').val() || '').trim(),
+                                shippingFee: parseInt($('#PhiShip').val()) || 0
+                            },
+                            success: function (ketqua) {
+                                if (ketqua == "err") {
+                                    alert('Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại.');
+                                } else if (ketqua.indexOf("vietqr:") === 0) {
+                                    var parts = ketqua.split(":");
+                                    var orderId = parts[1];
+                                    var finalAmount = parts[2];
+                                    
+                                    // Generate VietQR Image URL
+                                    var qrUrl = "https://img.vietqr.io/image/sacombank-070133207722-compact.png?amount=" + finalAmount + "&addInfo=PAY%20" + orderId + "&accountName=TRAN%20DUC%20QUI";
+                                    
+                                    // Populate modal data
+                                    $('#vietqrImg').attr('src', qrUrl);
+                                    $('#vietqrAmount').text(parseInt(finalAmount).toLocaleString('vi-VN') + " đ");
+                                    $('#vietqrContent').html("PAY " + orderId + ' <i class="fa fa-copy" style="font-size:12px; color:#3b82f6; margin-left:4px;"></i>');
+                                    
+                                    // Show VietQR modal
+                                    $('#vietqrModal').modal('show');
+                                    
+                                    // When closing VietQR modal, redirect to order history page
+                                    $('#vietqrModal, #btnVietQRClose').on('hidden.bs.modal click', function() {
+                                        window.location.href = '@Url.Action("DonHangNguoiDung", "Home")';
+                                    });
+                                } else if (ketqua.indexOf("http") === 0) {
+                                    // Redirect to VNPay
+                                    window.location.href = ketqua;
+                                } else if (ketqua == "ok") {
+                                    alert('Cảm ơn bạn đã đặt hàng. Đơn hàng của bạn sẽ được xử lý');
+                                    window.location.href = '@Url.Action("DonHangNguoiDung", "Home")';
+                                }
+                            }
+                        });
+                    }
+
+                });
+                
+            });
+        </script>
+
+
+
+
+
+
+
+
+
+</div>
+    }
+</div>
+
+<style>
+    #checkout_thongtin{
+       
+    }
+
+    .voucher-card-list {
+        margin-top: 8px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 10px;
+    }
+
+    .voucher-card {
+        border: 1px solid #e1e1e1;
+        border-radius: 8px;
+        padding: 8px;
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+        background: #fff;
+    }
+
+    .voucher-card-thumb img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    .voucher-card-body {
+        flex: 1;
+    }
+
+    .voucher-card-title {
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .voucher-card-desc {
+        font-size: 12px;
+        color: #444;
+        margin-bottom: 4px;
+    }
+
+    .voucher-card-meta {
+        font-size: 12px;
+        color: #222;
+        margin-bottom: 4px;
+    }
+
+    .voucher-card-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        margin: 4px 0 6px;
+    }
+
+    .voucher-status-ok {
+        background: #e8f5e9;
+        color: #1b5e20;
+    }
+
+    .voucher-status-warn {
+        background: #fff3cd;
+        color: #8a6d3b;
+    }
+
+    .voucher-suggestion-box {
+        border: 1px solid #dfe7ef;
+        background: #f8fbff;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 14px;
+    }
+
+    .voucher-suggestion-title {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #1f3b5b;
+    }
+
+    .voucher-suggestion-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+    }
+
+    .voucher-suggestion-item {
+        background: #fff;
+        border: 1px solid #e5edf7;
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    .voucher-suggestion-label {
+        font-size: 12px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .voucher-suggestion-text {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 6px 0 10px;
+    }
+
+    .voucher-empty {
+        color: #777;
+        font-style: italic;
+        margin-top: 4px;
+    }
+
+    .bundle-offer-list {
+        margin-top: 8px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 10px;
+    }
+
+    .bundle-offer-card {
+        border: 1px solid #d8e4f4;
+        border-radius: 10px;
+        padding: 10px;
+        background: #f8fbff;
+        display: flex;
+        gap: 10px;
+    }
+
+    .bundle-offer-thumb img {
+        width: 74px;
+        height: 74px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #fff;
+    }
+
+    .bundle-offer-body {
+        flex: 1;
+    }
+
+    .bundle-offer-top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+    }
+
+    .bundle-offer-badge {
+        display: inline-block;
+        background: #e53935;
+        color: #fff;
+        border-radius: 999px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .bundle-offer-min {
+        font-size: 12px;
+        color: #374151;
+    }
+
+    .bundle-offer-name {
+        font-weight: 700;
+        font-size: 13px;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+
+    .bundle-offer-price {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .bundle-offer-current {
+        color: #c62828;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .bundle-offer-old {
+        color: #6b7280;
+        text-decoration: line-through;
+        font-size: 12px;
+    }
+
+    .bundle-offer-variant-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .checkoutrightnext{
+    cursor:pointer;
+    padding: 10px 30px;
+    color: #fff;
+    font-size: 1em;
+    background: #212121;
+    text-decoration: none;
+
+    }
+    .labell{
+        text-align:left !important;
+    margin:0 0 5px 5px !important;
+    }
+</style>

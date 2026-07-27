@@ -1,0 +1,149 @@
+﻿@using WebBanDoTheThao.Models;
+@using PagedList.Mvc;
+@model PagedList.IPagedList<sanpham>
+@{
+    ViewBag.Title = "Thời trang nam - Hàng mới về";
+    Layout = "~/Views/Layout/ProductLayout.cshtml";
+    var productStats = ViewBag.ProductCardStats as Dictionary<int, Tuple<double, int, int>> ?? new Dictionary<int, Tuple<double, int, int>>();
+}
+
+@using (Html.BeginForm("Men", "Products", FormMethod.Get))
+{
+    <input type="hidden" name="id" value="@ViewBag.id" />
+    <input type="hidden" name="gia" value="@ViewBag.gia" />
+    <input type="hidden" name="mau" value="@ViewBag.mau" />
+    <input type="hidden" name="size" value="@ViewBag.size" />
+
+    <div class="sort-grid">
+        <div class="sorting">
+            <h6>Sắp xếp</h6>
+            <select name="srt" onchange="this.form.submit();" class="frm-field required sect">
+                <option value="featured" @(string.IsNullOrEmpty(ViewBag.srt) || ViewBag.srt == "featured" ? "selected" : "")>Nổi bật</option>
+                <option value="bestseller" @(ViewBag.srt == "bestseller" ? "selected" : "")>Bán chạy</option>
+                <option value="discount" @(ViewBag.srt == "discount" ? "selected" : "")>Giảm giá</option>
+                <option value="new" @(ViewBag.srt == "new" ? "selected" : "")>Mới</option>
+                <option value="09" @(ViewBag.srt == "09" ? "selected" : "")>Giá: Thấp - Cao</option>
+                <option value="90" @(ViewBag.srt == "90" ? "selected" : "")>Giá: Cao - Thấp</option>
+                <option value="AZ" @(ViewBag.srt == "AZ" ? "selected" : "")>Tên (A - Z)</option>
+                <option value="ZA" @(ViewBag.srt == "ZA" ? "selected" : "")>Tên (Z - A)</option>
+            </select>
+            <div class="clearfix"></div>
+        </div>
+        <div class="sorting">
+            <h6>Hiển thị</h6>
+            @Html.DropDownList("sh", new SelectList(new List<int> { 12, 16, 20, 24, 28, 32, 36, 52 }, ViewBag.sh), htmlAttributes: new { @class = "frm-field required sect", onchange = "this.form.submit();" })
+            <div class="clearfix"></div>
+        </div>
+        <div class="clearfix"></div>
+    </div>
+}
+
+<div class="single-pro">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            var stat = productStats.ContainsKey(item.MaSanPham) ? productStats[item.MaSanPham] : Tuple.Create(0d, 0, 0);
+            var roundedStars = (int)Math.Round(stat.Item1, MidpointRounding.AwayFromZero);
+            if (roundedStars < 0) { roundedStars = 0; }
+            if (roundedStars > 5) { roundedStars = 5; }
+            
+            bool hasDiscount = item.GiamGia != null && item.GiamGia > 0 && item.DonGia != null;
+            
+            <div class="product-men yes-marg">
+                <div class="men-pro-item simpleCart_shelfItem">
+                    <div class="men-thumb-item">
+                        @if (hasDiscount)
+                        {
+                            var giamGiaHienThi = item.GiamGia.Value > 1 ? item.GiamGia.Value / 100 : item.GiamGia.Value;
+                            <span class="discount_badge">-@((Math.Round(giamGiaHienThi * 100, 0)).ToString("0"))%</span>
+                        }
+                        
+                        <span class="favorite-corner add-favorite" data-id="@item.MaSanPham">&#9733;</span>
+
+                        <img src="@Url.Content("~/Content/images/" + (item.HinhAnh1 ?? "no-image.png"))" alt="@item.TenSanPham" class="pro-image-front">
+                        <img src="@Url.Content("~/Content/images/" + (item.HinhAnh1 ?? "no-image.png"))" alt="" class="pro-image-back">
+                        <div class="men-cart-pro">
+                            <div class="inner-men-cart-pro">
+                                <a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})" class="link-product-add-cart">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="item-info-product">
+                        <h4>
+                            <a href="@Url.Action("Single","Products", new {id=item.MaSanPham,TenSanPham_KhongDau=item.TenSanPham_KhongDau,categoryName=(item.loaisp != null ? item.loaisp.Url : "")})">@item.TenSanPham</a>
+                        </h4>
+                        
+                        <div class="info-product-price">
+                            @if (hasDiscount)
+                            {
+                                var giaGoc = item.DonGia ?? 0;
+                                var giamGiaHienThi = item.GiamGia.Value > 1 ? item.GiamGia.Value / 100 : item.GiamGia.Value;
+                                var giaSauGiam = giaGoc * (1 - giamGiaHienThi);
+                                <span class="item_price">@giaSauGiam.ToString("#,##") VNĐ</span>
+                                <span class="old_price">@giaGoc.ToString("#,##") VNĐ</span>
+                            }
+                            else if (item.DonGia != null)
+                            {
+                                <span class="item_price">@item.DonGia.Value.ToString("#,##") VNĐ</span>
+                            }
+                            else
+                            {
+                                <span class="item_price">Liên hệ</span>
+                            }
+                        </div>
+
+                        <div class="product-card-colors" style="display:flex; gap:4px; margin-top:2px; margin-bottom:6px;">
+                            @{
+                                var productColors = item.SanPham_ChiTiet.Select(x => x.MauSac).Where(x => !string.IsNullOrEmpty(x)).Distinct().Take(4).ToList();
+                                if (productColors.Any())
+                                {
+                                    foreach(var colName in productColors)
+                                    {
+                                        string hex = "#ccc";
+                                        if (colName.Contains("Đen")) { hex = "#000"; }
+                                        else if (colName.Contains("Xanh")) { hex = "#1e3a8a"; }
+                                        else if (colName.Contains("Đỏ")) { hex = "#b91c1c"; }
+                                        else if (colName.Contains("Vàng")) { hex = "#eab308"; }
+                                        else if (colName.Contains("Trắng")) { hex = "#fff"; }
+                                        else if (colName.Contains("Tím")) { hex = "#6d28d9"; }
+                                        <span style="width:10px; height:10px; border-radius:50%; background-color:@hex; border:1px solid @(hex=="#fff"?"#ccc":"transparent"); display:inline-block;" title="@colName"></span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span style="width:10px; height:10px; border-radius:50%; background-color:#333; display:inline-block;"></span>
+                                    <span style="width:10px; height:10px; border-radius:50%; background-color:#aaa; display:inline-block;"></span>
+                                }
+                            }
+                        </div>
+
+                        <div class="product-card-tags" style="font-size:10px; color:#666; font-weight:600; letter-spacing:0.3px; border:1px solid #ddd; padding:2px 6px; border-radius:3px; text-transform:uppercase; margin-top:2px;">
+                            @{
+                                string tagText = "ORGANIC COTTON";
+                                if (item.MaSanPham % 3 == 0) { tagText = "ORGANIC COTTON"; }
+                                else if (item.MaSanPham % 3 == 1) { tagText = "RENEWED MATERIALS"; }
+                                else { tagText = "CLEANER CHEMISTRY"; }
+                            }
+                            @tagText
+                        </div>
+
+                        <a class="item_add single-item hvr-outline-out button2 addcart" name="@item.MaSanPham" style="margin-top: auto; width: 100%;">Thêm giỏ hàng</a>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info" style="grid-column: 1 / -1; width: 100%;">Không có sản phẩm nào phù hợp với bộ lọc.</div>
+    }
+    <div class="clearfix"></div>
+</div>
+
+<div class="pagination-grid text-right">
+    <ul class="pagination paging">
+        @Html.PagedListPager(Model, page => Url.Action("Men", new { page = page, @srt = ViewBag.srt, @sh = ViewBag.sh, @id = ViewBag.id, @gia = ViewBag.gia, @mau = ViewBag.mau, @size = ViewBag.size }))
+    </ul>
+</div>

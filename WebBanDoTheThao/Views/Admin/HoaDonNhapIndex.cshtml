@@ -1,0 +1,448 @@
+﻿@model List<WebBanDoTheThao.Models.HoaDonNhap>
+@{
+    ViewBag.Title = "Quản lý hóa đơn nhập hàng";
+    Layout = "~/Views/Layout/AdminLayout.cshtml";
+    
+    var importDetails = ViewBag.ImportDetails as List<WebBanDoTheThao.Models.ChiTietHoaDonNhap> ?? new List<WebBanDoTheThao.Models.ChiTietHoaDonNhap>();
+    var stockDict = ViewBag.StockDict as Dictionary<string, int> ?? new Dictionary<string, int>();
+}
+
+<style>
+    /* Premium Minimalist Admin Theme (Everlane Inspired) */
+    .admin-breadcrumbs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        margin-bottom: 16px;
+    }
+    .admin-breadcrumbs a {
+        color: #6b7280;
+        transition: color 0.15s ease;
+    }
+    .admin-breadcrumbs a:hover {
+        color: #000;
+        text-decoration: none;
+    }
+    .admin-breadcrumbs .divider {
+        color: #d1d5db;
+    }
+
+    .dashboard-header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .dashboard-title-wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+    .dashboard-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #000;
+        letter-spacing: -0.01em;
+        margin: 0;
+        text-transform: uppercase;
+    }
+    .dashboard-subtitle {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+    
+    .panel-premium {
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        overflow: hidden;
+        padding: 24px;
+        margin-bottom: 30px;
+    }
+
+    /* Tabs Styling */
+    .admin-tabs-nav {
+        display: flex;
+        gap: 20px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+    .tab-nav-btn {
+        background: none;
+        border: none;
+        padding: 12px 4px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #9ca3af;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border-bottom: 2px solid transparent;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .tab-nav-btn:hover {
+        color: #1a1a1a;
+    }
+    .tab-nav-btn.active {
+        color: #000000;
+        border-bottom-color: #000000;
+    }
+    .tab-pane {
+        display: none;
+    }
+    .tab-pane.active {
+        display: block;
+    }
+
+    /* Table & Badges Styling */
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13px;
+    }
+    .admin-table th {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        padding: 12px 14px;
+        background: #f9fafb;
+        text-align: left;
+        border-bottom: 2px solid #e5e7eb;
+        letter-spacing: 0.05em;
+    }
+    .admin-table td {
+        padding: 14px;
+        border-bottom: 1px solid #f3f4f6;
+        color: #1a1a1a;
+        vertical-align: middle;
+    }
+    .admin-table tr:hover {
+        background-color: #fcfcfc;
+    }
+
+    .btn-premium-dark {
+        background: #000000;
+        color: #ffffff !important;
+        border: 1px solid #000000;
+        padding: 8px 16px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-radius: 4px;
+        transition: all 0.15s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .btn-premium-dark:hover {
+        background: #333333;
+        border-color: #333333;
+        text-decoration: none;
+    }
+    
+    .btn-premium-outline {
+        background: #ffffff;
+        color: #000000 !important;
+        border: 1px solid #d1d5db;
+        padding: 8px 16px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-radius: 4px;
+        transition: all 0.15s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .btn-premium-outline:hover {
+        border-color: #000000;
+        color: #000000;
+        text-decoration: none;
+    }
+
+    .action-icon {
+        cursor: pointer;
+        font-size: 13px;
+        margin: 0 4px;
+        transition: all 0.15s ease;
+        padding: 6px 10px;
+        border-radius: 4px;
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        display: inline-flex;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .icon-view {
+        color: #2563eb;
+    }
+    .icon-view:hover {
+        color: #fff !important;
+        background: #2563eb;
+        border-color: #2563eb;
+    }
+    .icon-edit {
+        color: #d97706;
+    }
+    .icon-edit:hover {
+        color: #fff !important;
+        background: #d97706;
+        border-color: #d97706;
+    }
+    .icon-delete {
+        color: #dc2626;
+    }
+    .icon-delete:hover {
+        color: #fff !important;
+        background: #dc2626;
+        border-color: #dc2626;
+    }
+
+    .cat-tag {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 11px;
+        background-color: #f3f4f6;
+        color: #4b5563;
+        font-weight: 600;
+    }
+    .size-tag {
+        display: inline-block;
+        padding: 1px 4px;
+        border: 1px solid #e5e7eb;
+        border-radius: 3px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #4b5563;
+        background: #fff;
+    }
+    .stock-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+    .stock-out {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+    .font-semibold {
+        font-weight: 600;
+    }
+</style>
+
+<div class="admin-breadcrumbs">
+    <a href="@Url.Action("Index", "Admin")">Trang quản trị</a>
+    <span class="divider">/</span>
+    <span>Hóa đơn nhập hàng</span>
+</div>
+
+<div class="dashboard-header-container">
+    <div class="dashboard-title-wrapper">
+        <h1 class="dashboard-title">Hóa đơn & Lịch sử nhập kho</h1>
+        <p class="dashboard-subtitle">Quản lý các hóa đơn nhập hàng và theo dõi lượng hàng tồn kho tương ứng</p>
+    </div>
+    <div>
+        <a href="@Url.Action("HoaDonNhapCreate", "Admin")" class="btn-premium-dark"><i class="fa fa-plus"></i> Tạo hóa đơn nhập mới</a>
+    </div>
+</div>
+
+<div class="panel-premium">
+    <div class="admin-tabs-nav">
+        <button class="tab-nav-btn active" data-target="#invoice-list-tab">Hóa đơn nhập hàng</button>
+        <button class="tab-nav-btn" data-target="#product-import-history-tab">Lịch sử nhập theo sản phẩm</button>
+    </div>
+    
+    <!-- Tab 1: Invoice List -->
+    <div class="tab-pane active" id="invoice-list-tab">
+        @using (Html.BeginForm("HoaDonNhapIndex", "Admin", FormMethod.Get, new { @class = "form-inline", style = "margin-bottom:20px; display:flex; gap:8px;" }))
+        {
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" style="min-width:320px; height: 38px;" placeholder="Tìm theo mã hóa đơn hoặc người nhập..." />
+            <button type="submit" class="btn btn-premium-dark" style="padding: 8px 20px; height: 38px;">Tìm kiếm</button>
+            if (!string.IsNullOrWhiteSpace((string)ViewBag.Search))
+            {
+                <a href="@Url.Action("HoaDonNhapIndex", "Admin")" class="btn btn-premium-outline" style="height: 38px; display:inline-flex; align-items:center;">Xóa lọc</a>
+            }
+        }
+        
+        <div class="table-responsive">
+            <table class="table admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã hóa đơn</th>
+                        <th>Ngày nhập</th>
+                        <th>Người nhập</th>
+                        <th>VAT (%)</th>
+                        <th class="text-right">Tổng tiền</th>
+                        <th class="text-center" style="width: 260px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var hd in Model)
+                    {
+                        <tr>
+                            <td class="font-semibold">#@hd.Id</td>
+                            <td>@hd.NgayNhap.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@hd.NguoiNhap</td>
+                            <td>@(hd.VAT != null ? String.Format("{0:0}", hd.VAT) : "0")%</td>
+                            <td class="font-semibold text-right">@(hd.TongTien != null ? String.Format("{0:#,##0}₫", hd.TongTien) : "0₫")</td>
+                            <td class="text-center">
+                                <a href="@Url.Action("HoaDonNhapDetails", "Admin", new { id = hd.Id })" class="action-icon icon-view">Xem/In</a>
+                                <a href="@Url.Action("EditHoaDonNhap", "Admin", new { id = hd.Id })" class="action-icon icon-edit">Sửa</a>
+                                <a href="#" onclick="if(confirm('Bạn có chắc muốn xóa hóa đơn này?')){ window.location='@Url.Action("DeleteHoaDonNhap", "Admin", new { id = hd.Id })'; } return false;" class="action-icon icon-delete">Xóa</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted" style="padding: 20px;">Không tìm thấy hóa đơn nhập hàng nào.</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Tab 2: Product Import History -->
+    <div class="tab-pane" id="product-import-history-tab">
+        <div style="margin-bottom:16px; display:flex; gap:12px; align-items:center;">
+            <input type="text" id="historySearchInput" class="form-control" style="max-width:360px; height:38px;" placeholder="Tìm nhanh theo tên sản phẩm, màu, size..." />
+            <small style="color: #6b7280; font-size:12px;">Gõ để lọc dữ liệu trực tiếp bên dưới</small>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table admin-table" id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Ngày nhập</th>
+                        <th>Mã HĐ</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Màu sắc</th>
+                        <th>Kích cỡ</th>
+                        <th class="text-center">Số lượng nhập</th>
+                        <th class="text-right">Đơn giá nhập</th>
+                        <th class="text-right">Thành tiền</th>
+                        <th class="text-center">Tồn kho hiện tại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (importDetails.Any())
+                {
+                    foreach (var ct in importDetails)
+                    {
+                        var key = ct.MaSanPham + "|" + (ct.MauSac ?? "").Trim() + "|" + (ct.Size ?? "").Trim();
+                        int currentStock = 0;
+                        if (stockDict.ContainsKey(key))
+                        {
+                            currentStock = stockDict[key];
+                        }
+                        else if (stockDict.ContainsKey(ct.MaSanPham.ToString()))
+                        {
+                            currentStock = stockDict[ct.MaSanPham.ToString()];
+                        }
+                        
+                        <tr>
+                            <td style="color:#4b5563;">@ct.HoaDonNhap.NgayNhap.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <a href="@Url.Action("HoaDonNhapDetails", "Admin", new { id = ct.IdHoaDonNhap })" style="font-weight:700; color:#000;">#@ct.IdHoaDonNhap</a>
+                            </td>
+                            <td class="font-semibold" style="max-width:260px;">@(ct.sanpham != null ? ct.sanpham.TenSanPham : ct.TenSanPham)</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(ct.MauSac))
+                                {
+                                    <span class="cat-tag">@ct.MauSac</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(ct.Size))
+                                {
+                                    <span class="size-tag">@ct.Size</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-center font-semibold">@ct.SoLuong</td>
+                            <td class="text-right">@String.Format("{0:#,##0}₫", ct.GiaNhap)</td>
+                            <td class="text-right font-semibold">@String.Format("{0:#,##0}₫", ct.ThanhTien ?? (ct.SoLuong * ct.GiaNhap))</td>
+                            <td class="text-center">
+                                @if (currentStock <= 0)
+                                {
+                                    <span class="stock-badge stock-out">Hết hàng</span>
+                                }
+                                else
+                                {
+                                    <span class="stock-badge">@currentStock</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted" style="padding: 20px;">Không tìm thấy lịch sử nhập hàng nào.</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Tab switching
+        $(document).on("click", ".tab-nav-btn", function() {
+            $(".tab-nav-btn").removeClass("active");
+            $(this).addClass("active");
+            
+            var target = $(this).data("target");
+            $(".tab-pane").removeClass("active");
+            $(target).addClass("active");
+        });
+
+        // Instant Live search for import history
+        $(document).on("input", "#historySearchInput", function() {
+            var query = $(this).val().toLowerCase().trim();
+            $("#historyTable tbody tr").each(function() {
+                var text = $(this).text().toLowerCase();
+                if (text.indexOf(query) >= 0) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+    });
+</script>

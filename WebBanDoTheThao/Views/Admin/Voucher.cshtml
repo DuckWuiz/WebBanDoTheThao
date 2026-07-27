@@ -1,0 +1,117 @@
+﻿@model List<WebBanDoTheThao.Models.Voucher>
+@{
+    ViewBag.Title = "Quan ly voucher";
+    Layout = "~/Views/Layout/AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <h2>Quan ly voucher</h2>
+        <hr />
+
+        @if (TempData["VoucherMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["VoucherMessage"]</div>
+        }
+
+        <div class="row" style="margin-bottom:16px;">
+            <div class="col-md-6">
+                @using (Html.BeginForm("Voucher", "Admin", FormMethod.Get, new { @class = "form-inline" }))
+                {
+                    <input type="text" class="form-control" name="search" value="@ViewBag.Search" placeholder="Tim ma/ten voucher" />
+                    <button type="submit" class="btn btn-default" style="margin-left:8px;">Tim</button>
+                }
+            </div>
+            <div class="col-md-6 text-right">
+                <a href="@Url.Action("VoucherCreate", "Admin")" class="btn btn-primary">Them voucher</a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>Ma</th>
+                        <th>Ten</th>
+                        <th>Loai</th>
+                        <th>Cach dung</th>
+                        <th>Kieu giam</th>
+                        <th>Gia tri</th>
+                        <th>Don toi thieu</th>
+                        <th>Han moi tai khoan</th>
+                        <th>Han tong</th>
+                        <th>Han den</th>
+                        <th>Trang thai</th>
+                        <th style="width:190px;">Thao tac</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="12" class="text-center">Chua co voucher nao.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var v in Model)
+                        {
+                            <tr>
+                                <td><strong>@v.Code</strong></td>
+                                <td>@v.Name</td>
+                                <td>@(v.VoucherCategory == "Shipping" ? "Giam ship" : "Giam don")</td>
+                                <td>
+                                    @if (v.EntryMode == "Manual")
+                                    {
+                                        <span>Nhap tay</span>
+                                    }
+                                    else if (v.EntryMode == "Selectable")
+                                    {
+                                        <span>Co san</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Nhap tay + co san</span>
+                                    }
+                                </td>
+                                <td>@(v.DiscountType == "Percent" ? "Phan tram" : "So tien")</td>
+                                <td>
+                                    @if (v.DiscountType == "Percent")
+                                    {
+                                        <span>@v.DiscountValue.ToString("0.##")%</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@v.DiscountValue.ToString("#,##")</span>
+                                    }
+                                </td>
+                                <td>@v.MinOrderValue.ToString("#,##")</td>
+                                <td>@(v.MaxUsesPerAccount.HasValue && v.MaxUsesPerAccount.Value > 0 ? v.MaxUsesPerAccount.Value.ToString() : "Khong gioi han")</td>
+                                <td>@(v.MaxUsesTotal.HasValue && v.MaxUsesTotal.Value > 0 ? v.MaxUsesTotal.Value.ToString() : "Khong gioi han")</td>
+                                <td>@(v.ExpiryDate.HasValue ? v.ExpiryDate.Value.ToString("dd/MM/yyyy") : "Khong gioi han")</td>
+                                <td>
+                                    @if (v.IsActive)
+                                    {
+                                        <span class="label label-success">Dang bat</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-default">Da tat</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a href="@Url.Action("VoucherEdit", "Admin", new { id = v.Id })" class="btn btn-xs btn-warning">Sua</a>
+                                    @using (Html.BeginForm("VoucherDelete", "Admin", new { id = v.Id }, FormMethod.Post, new { style = "display:inline-block;" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-xs btn-danger" onclick="return confirm('Ban chac chan muon xoa voucher nay?');">Xoa</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

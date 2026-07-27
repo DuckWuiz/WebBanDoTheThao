@@ -1,0 +1,1150 @@
+﻿@using WebBanDoTheThao.Models
+@using PagedList;
+@using PagedList.Mvc;
+@model IPagedList<WebBanDoTheThao.Models.sanpham>
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+    Layout = "~/Views/Layout/AdminLayout.cshtml";
+    int stt = 1;
+    stt = Model.PageSize * (Model.PageNumber - 1);
+    WebBanDoTheThao.Models.sanpham sp = new WebBanDoTheThao.Models.sanpham();
+}
+
+<style>
+    /* Premium Minimalist Admin Theme (Everlane Inspired) */
+    body {
+        font-family: 'Roboto Condensed', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+        color: #1a1a1a;
+        background-color: #fafafa;
+    }
+    
+    .admin-breadcrumbs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        margin-bottom: 16px;
+    }
+    .admin-breadcrumbs a {
+        color: #6b7280;
+        transition: color 0.15s ease;
+    }
+    .admin-breadcrumbs a:hover {
+        color: #000;
+        text-decoration: none;
+    }
+    .admin-breadcrumbs .divider {
+        color: #d1d5db;
+    }
+
+    .dashboard-header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .dashboard-title-wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+    .dashboard-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #000;
+        letter-spacing: -0.01em;
+        margin: 0;
+        text-transform: uppercase;
+    }
+    .dashboard-subtitle {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    .dashboard-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+    .search-bar-wrapper {
+        position: relative;
+        width: 320px;
+    }
+    .search-bar-wrapper input {
+        width: 100%;
+        padding: 9px 12px 9px 38px;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.15s ease;
+    }
+    .search-bar-wrapper input:focus {
+        border-color: #000000;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(0,0,0,0.05);
+    }
+    .search-bar-wrapper .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        font-size: 13px;
+    }
+
+    .btn-premium-dark {
+        background: #000000;
+        color: #ffffff !important;
+        border: 1px solid #000000;
+        padding: 9px 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-radius: 4px;
+        transition: all 0.15s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-premium-dark:hover {
+        background: #333333;
+        border-color: #333333;
+        text-decoration: none;
+    }
+    
+    .btn-premium-outline {
+        background: #ffffff;
+        color: #000000 !important;
+        border: 1px solid #d1d5db;
+        padding: 9px 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-radius: 4px;
+        transition: all 0.15s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-premium-outline:hover {
+        border-color: #000000;
+        color: #000000;
+        text-decoration: none;
+    }
+
+    .panel-premium {
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        overflow: hidden;
+        padding: 24px;
+        margin-bottom: 30px;
+    }
+
+    /* Tabs Styling */
+    .admin-tabs-nav {
+        display: flex;
+        gap: 20px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+    }
+    .tab-nav-btn {
+        background: none;
+        border: none;
+        padding: 12px 4px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #9ca3af;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border-bottom: 2px solid transparent;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .tab-nav-btn:hover {
+        color: #1a1a1a;
+    }
+    .tab-nav-btn.active {
+        color: #000000;
+        border-bottom-color: #000000;
+    }
+    .tab-pane {
+        display: none;
+    }
+    .tab-pane.active {
+        display: block;
+    }
+
+    /* Table & Badges Styling */
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13px;
+    }
+    .admin-table th {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        padding: 12px 14px;
+        background: #f9fafb;
+        text-align: left;
+        border-bottom: 2px solid #e5e7eb;
+        letter-spacing: 0.05em;
+    }
+    .admin-table td {
+        padding: 14px;
+        border-bottom: 1px solid #f3f4f6;
+        color: #1a1a1a;
+        vertical-align: middle;
+    }
+    .admin-table tr:hover {
+        background-color: #fcfcfc;
+    }
+    .admin-thumb {
+        width: 48px;
+        height: 54px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid #e5e7eb;
+        background: #f3f4f6;
+        display: inline-block;
+    }
+    .gender-tag {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .tag-man {
+        background-color: #ecfdf5;
+        color: #047857;
+    }
+    .tag-woman {
+        background-color: #fdf2f8;
+        color: #be185d;
+    }
+    .cat-tag {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 11px;
+        background-color: #f3f4f6;
+        color: #4b5563;
+        font-weight: 600;
+    }
+    .size-tag, .v-size {
+        display: inline-block;
+        padding: 1px 4px;
+        border: 1px solid #e5e7eb;
+        border-radius: 3px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #4b5563;
+        background: #fff;
+    }
+    .stock-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+    .stock-out {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+    .discount-badge-admin {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+    .price-col {
+        font-weight: 700;
+        color: #1a1a1a;
+    }
+    
+    /* Variants sub-table */
+    .admin-variants-table {
+        width: 100%;
+        font-size: 11px;
+        border-collapse: collapse;
+        border: 1px solid #e5e7eb;
+        margin-top: 2px;
+    }
+    .admin-variants-table th {
+        font-size: 9px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        color: #9ca3af !important;
+        padding: 4px 8px !important;
+        background: #fafbfc !important;
+        border-bottom: 1px solid #e5e7eb !important;
+    }
+    .admin-variants-table td {
+        padding: 4px 8px !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+        color: #4b5563 !important;
+    }
+    .admin-variants-table tr:last-child td {
+        border-bottom: none !important;
+    }
+
+    .action-icon {
+        cursor: pointer;
+        font-size: 14px;
+        margin: 0 4px;
+        transition: color 0.15s ease;
+        padding: 6px;
+        border-radius: 4px;
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+    }
+    .icon-edit {
+        color: #2563eb;
+    }
+    .icon-edit:hover {
+        color: #fff;
+        background: #2563eb;
+        border-color: #2563eb;
+    }
+    .icon-delete {
+        color: #dc2626;
+    }
+    .icon-delete:hover {
+        color: #fff;
+        background: #dc2626;
+        border-color: #dc2626;
+    }
+    .icon-history {
+        color: #d97706;
+    }
+    .icon-history:hover {
+        color: #fff;
+        background: #d97706;
+        border-color: #d97706;
+    }
+
+    /* Modal Form Custom styling */
+    .modal-content {
+        border-radius: 6px !important;
+        border: 1px solid #e5e7eb !important;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+        background: #ffffff !important;
+    }
+    .modal-header {
+        border-bottom: 1px solid #f3f4f6 !important;
+        padding: 18px 24px !important;
+    }
+    .modal-header .modal-title {
+        font-size: 16px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.04em !important;
+        color: #111111 !important;
+    }
+    .modal-header .close {
+        font-size: 24px !important;
+        color: #9ca3af !important;
+        opacity: 0.8 !important;
+        transition: color 0.15s ease !important;
+    }
+    .modal-header .close:hover {
+        color: #000 !important;
+    }
+    .modal-body {
+        padding: 24px !important;
+    }
+    .modal-footer {
+        border-top: 1px solid #f3f4f6 !important;
+        padding: 16px 24px !important;
+        background-color: #fafbfc !important;
+    }
+    .modal-body table.table {
+        background: transparent !important;
+        border: none !important;
+    }
+    .modal-body table.table td {
+        padding: 8px 12px !important;
+        border: none !important;
+        vertical-align: middle !important;
+    }
+    .modal-body .control-label {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: #4b5563 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.03em !important;
+        margin-bottom: 0 !important;
+        display: block;
+    }
+    .modal-body input.form-control, 
+    .modal-body select.form-control, 
+    .modal-body textarea.form-control {
+        border-radius: 4px !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        font-size: 13px !important;
+        padding: 8px 12px !important;
+        height: 38px !important;
+        transition: border-color 0.15s ease !important;
+    }
+    .modal-body input.form-control:focus, 
+    .modal-body select.form-control:focus, 
+    .modal-body textarea.form-control:focus {
+        border-color: #000000 !important;
+        outline: none !important;
+    }
+    .modal-body textarea.form-control {
+        height: auto !important;
+    }
+    
+    #variant-table {
+        width: 100% !important;
+        border: 1px solid #e5e7eb !important;
+        font-size: 13px !important;
+        border-radius: 4px !important;
+        margin-top: 12px;
+        margin-bottom: 12px;
+    }
+    #variant-table th {
+        background: #f9fafb !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        color: #6b7280 !important;
+        padding: 10px 14px !important;
+        border-bottom: 2px solid #e5e7eb !important;
+        text-align: left;
+    }
+    #variant-table td {
+        padding: 8px 12px !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+        vertical-align: middle !important;
+    }
+    
+    /* Pagination classes */
+    .pagination-container-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .pagination-info {
+        font-size: 12px;
+        color: #6b7280;
+    }
+    .pagination-links .pagination {
+        margin: 0 !important;
+        display: flex;
+        gap: 4px;
+    }
+    .pagination-links .pagination li {
+        display: inline-block;
+    }
+    .pagination-links .pagination li a, 
+    .pagination-links .pagination li span {
+        padding: 8px 14px;
+        border: 1px solid #d1d5db;
+        color: #1a1a1a;
+        background: #fff;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        text-decoration: none;
+    }
+    .pagination-links .pagination li a:hover {
+        border-color: #000;
+        background: #fafafa;
+    }
+    .pagination-links .pagination li.active span {
+        background: #000;
+        color: #fff;
+        border-color: #000;
+    }
+    .pagination-links .pagination li.disabled span {
+        color: #9ca3af;
+        border-color: #e5e7eb;
+        background: #fff;
+        cursor: not-allowed;
+    }
+</style>
+
+<div class="admin-breadcrumbs">
+    <a href="@Url.Action("Index", "Admin")">Trang chủ</a>
+    <span class="divider">/</span>
+    <span class="active">@ViewBag.Title</span>
+</div>
+
+<div class="dashboard-header-container">
+    <div class="dashboard-title-wrapper">
+        <h1 class="dashboard-title">@ViewBag.Title</h1>
+        <p class="dashboard-subtitle">Quản lý kho hàng, giá bán và các biến thể sản phẩm</p>
+    </div>
+    
+    <div class="dashboard-actions">
+        <div class="search-bar-wrapper">
+            <span class="glyphicon glyphicon-search search-icon"></span>
+            @Html.TextBox("Search", (string)ViewBag.Search, htmlAttributes: new { @class = "form-control", @placeholder = "Tìm theo tên hoặc giá sản phẩm..." })
+        </div>
+        <button type="button" class="btn btn-premium-dark" id="btnsearch">
+            Tìm kiếm
+        </button>
+        <input type="button" class="btn btn-premium-dark" id="themsanpham" data-toggle="modal"
+               data-target="#create_and_edit"
+               data-id=""
+               data-tensp=""
+               data-soluong=""
+               data-hinha1=""
+               data-hinha2=""
+               data-hinha3=""
+               data-hinha4=""
+               data-dongia=""
+               data-thongtin=""
+               data-man=""
+               data-woman=""
+               data-loaisp=""
+               value="Thêm sản phẩm" />
+    </div>
+</div>
+
+<div class="panel-premium">
+    <!-- Tab navigation -->
+    <div class="admin-tabs-nav">
+        <button class="tab-nav-btn active" onclick="switchAdminTab(event, 'tab-active')">Đang hoạt động (@Model.TotalItemCount)</button>
+        <button class="tab-nav-btn" onclick="switchAdminTab(event, 'tab-hidden')">Đã ẩn (@(((List<WebBanDoTheThao.Models.sanpham>)ViewBag.AllProducts).Count(x => x.DaXoa == true)))</button>
+        <button class="tab-nav-btn" onclick="switchAdminTab(event, 'tab-out-of-stock')">Hết hàng (@(((List<WebBanDoTheThao.Models.sanpham>)ViewBag.OutOfStockProducts).Count))</button>
+    </div>
+
+    <!-- Tab contents -->
+    <div class="admin-tabs-content">
+        <!-- 1. Active Products Tab -->
+        <div id="tab-active" class="tab-pane active">
+            <div id="listsanpham" style="overflow:auto">
+                @Html.Partial("ProductsAjax", Model)
+            </div>
+        </div>
+
+        <!-- 2. Hidden Products Tab -->
+        <div id="tab-hidden" class="tab-pane">
+            <div style="overflow:auto">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 80px;">Mã SP</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Phân loại</th>
+                            <th class="text-right" style="width: 150px;">Đơn giá</th>
+                            <th class="text-center" style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var spAn in ((List<WebBanDoTheThao.Models.sanpham>)ViewBag.AllProducts).Where(x => x.DaXoa == true))
+                        {
+                            <tr>
+                                <td class="text-center font-semibold text-muted">@spAn.MaSanPham</td>
+                                <td class="font-semibold">@spAn.TenSanPham</td>
+                                <td><span class="cat-tag">@(spAn.loaisp != null ? spAn.loaisp.TenLoai : "Chưa phân loại")</span></td>
+                                <td class="text-right font-semibold price-col">@String.Format("{0:N0}₫", spAn.DonGia)</td>
+                                <td class="text-center">
+                                    @using (Html.BeginForm("RestoreProduct", "Admin", FormMethod.Post, new { @style = "margin:0;" }))
+                                    {
+                                        @Html.Hidden("id", spAn.MaSanPham)
+                                        @Html.Hidden("page", Model.PageNumber)
+                                        @Html.Hidden("Search", (string)ViewBag.Search)
+                                        <button type="submit" class="btn btn-premium-outline" style="padding: 4px 10px; font-size: 10px;">Khôi phục</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Out of stock Products Tab -->
+        <div id="tab-out-of-stock" class="tab-pane">
+            <div style="overflow:auto">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 80px;">Mã SP</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Phân loại</th>
+                            <th class="text-center" style="width: 120px;">Tồn kho</th>
+                            <th class="text-right" style="width: 150px;">Đơn giá</th>
+                            <th class="text-center" style="width: 100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var spHet in ((List<WebBanDoTheThao.Models.sanpham>)ViewBag.OutOfStockProducts))
+                        {
+                            <tr>
+                                <td class="text-center font-semibold text-muted">@spHet.MaSanPham</td>
+                                <td class="font-semibold">@spHet.TenSanPham</td>
+                                <td><span class="cat-tag">@(spHet.loaisp != null ? spHet.loaisp.TenLoai : "Chưa phân loại")</span></td>
+                                <td class="text-center"><span class="stock-badge stock-out">Hết hàng (0)</span></td>
+                                <td class="text-right font-semibold price-col">@String.Format("{0:N0}₫", spHet.DonGia)</td>
+                                <td class="text-center">
+                                    <span class="glyphicon glyphicon-edit edit_sanpham action-icon icon-edit" 
+                                          title="Cập nhật tồn kho"
+                                          data-toggle="modal"
+                                          data-target="#create_and_edit"
+                                          data-id="@spHet.MaSanPham"
+                                          data-tensp="@spHet.TenSanPham"
+                                          data-soluong="@spHet.SoLuong"
+                                          data-hinha1="@spHet.HinhAnh1"
+                                          data-hinha2="@spHet.HinhAnh2"
+                                          data-hinha3="@spHet.HinhAnh3"
+                                          data-hinha4="@spHet.HinhAnh4"
+                                          data-dongia="@spHet.DonGia"
+                                          data-thongtin="@spHet.ThongTin"
+                                          data-man="@spHet.Man"
+                                          data-woman="@spHet.Woman"
+                                          data-loaisp="@(spHet.loaisp != null ? spHet.loaisp.TenLoai : "Chưa phân loại")"
+                                          data-giamgia="@spHet.GiamGia"
+                                          data-variants='@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(spHet.SanPham_ChiTiet.Select(v => new { v.MauSac, v.Size, SoLuong = v.SoLuong ?? 0, DonGia = v.DonGia ?? 0, GiamGia = v.GiamGia ?? 0 })) )'
+                                          ></span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts for Search and tab actions -->
+<script>
+    function switchAdminTab(evt, tabId) {
+        var panes = document.querySelectorAll('.tab-pane');
+        panes.forEach(function(pane) {
+            pane.classList.remove('active');
+        });
+        
+        var buttons = document.querySelectorAll('.tab-nav-btn');
+        buttons.forEach(function(btn) {
+            btn.classList.remove('active');
+        });
+        
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    $(document).ready(function () {
+        function runProductSearch() {
+            var gtsearch = $('#Search').val();
+            $.ajax({
+                type: 'Get',
+                url: '@Url.Action("ProductsAjax", "Admin")',
+                data: { Search: gtsearch },
+                success: function (kq) {
+                    $('#listsanpham').html(kq);
+                }
+            });
+        }
+
+        $('#btnsearch').click(function (e) {
+            e.preventDefault();
+            runProductSearch();
+        });
+
+        $('#Search').on('keypress', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                runProductSearch();
+            }
+        });
+    });
+</script>
+
+<!-- Delete modal dialog -->
+<div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" id="editsanphamm">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel1">Ẩn/Xóa sản phẩm</h4>
+            </div>
+            @using (Html.BeginForm("DeleteAjax", "Admin", FormMethod.Post))
+            {
+                <div class="modal-body">
+                    <div class="add-review">
+                        <input type="hidden" name="page" value="@Model.PageNumber" />
+                        <input type="hidden" name="Search" value="@ViewBag.Search" />
+                        <input type="hidden" id="idsp" name="id" class="form-control" />
+                        <p style="font-size:14px; font-weight: 500; color: #4b5563; margin-bottom: 12px;">Bạn có chắc chắn muốn ẩn sản phẩm này khỏi cửa hàng?</p>
+                        <input type="text" id="tensanpham" disabled="disabled" class="form-control" style="background: #fafafa; font-weight: 700; color:#111;" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-premium-outline" data-dismiss="modal" style="padding: 6px 14px; text-transform:none;">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-premium-dark" style="background-color:#dc2626; border-color:#dc2626; padding: 6px 14px; text-transform:none;">Xác nhận ẩn</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).on("click", ".removesanpham", function () {
+        var idsanpham = $(this).data('id');
+        var tensp = $(this).data('tensp');
+
+        $(".modal-body #idsp").val(idsanpham);
+        $(".modal-body #tensanpham").val(tensp);
+        $('#editsanphamm').modal('show');
+    });
+</script>
+
+<!-- Create and Edit Modal Dialog -->
+<div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" id="create_and_edit">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="add-review">
+                @using (Html.BeginForm("Edit_CreateProduct", "Admin", FormMethod.Post, new { @enctype = "multipart/form-data", @id = "from-product" }))
+                {
+                    <input type="hidden" name="Search" value="@ViewBag.Search" />
+                    <input type="hidden" name="page" value="@Model.PageNumber" />
+                    
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title" id="myModalLabel">Chi tiết sản phẩm</h4>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <input type="hidden" value="@sp.MaSanPham" id="sp_MaSanPham" name="sp.MaSanPham" />
+                        <table class="table" style="width:100%;">
+                            <tr>
+                                <td style="width:15%;"><label class="control-label">Tên sản phẩm</label></td>
+                                <td style="width:35%;">@Html.EditorFor(model => sp.TenSanPham, new { htmlAttributes = new { @class = "form-control", id = "sp_TenSanPham" } })</td>
+                                <td style="width:15%;"><label class="control-label">Tổng tồn kho</label></td>
+                                <td style="width:35%;">
+                                    @Html.EditorFor(model => sp.SoLuong, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly", id = "sp_SoLuong" } })
+                                    <small style="color: #6b7280; font-size:10px; display:block; margin-top:2px;">Tự động tính bằng tổng số lượng các biến thể</small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><label class="control-label">Hình ảnh chính</label></td>
+                                <td>
+                                    <input type="file" name="HA1" class="form-control" id="sp_hinh1" />
+                                </td>
+                                <td><label class="control-label">Hình ảnh phụ 2</label></td>
+                                <td><input type="file" name="HA3" class="form-control" /></td>
+                            </tr>
+                            <tr>
+                                <td><label class="control-label">Hình ảnh phụ 1</label></td>
+                                <td><input type="file" name="HA2" class="form-control" /></td>
+                                <td><label class="control-label">Hình ảnh phụ 3</label></td>
+                                <td><input type="file" name="HA4" class="form-control" /></td>
+                            </tr>
+                            <tr>
+                                <td><label class="control-label">Đơn giá mặc định</label></td>
+                                <td>@Html.EditorFor(model => sp.DonGia, new { htmlAttributes = new { @class = "form-control", id = "sp_DonGia" } })</td>
+                                <td><label class="control-label">Loại sản phẩm</label></td>
+                                <td>@Html.DropDownList("sp.MaLoaiSP", (SelectList)ViewBag.MaLoaiSP, htmlAttributes: new { @class = "form-control", id = "sp_MaLoaiSP" })</td>
+                            </tr>
+                            <tr>
+                                <td><label class="control-label">Giới tính chính</label></td>
+                                <td>
+                                    <select class="form-control" name="sp.Man" id="sp_Man">
+                                        <option value="1">Nam</option>
+                                        <option value="0">Nữ</option>
+                                    </select>
+                                </td>
+                                <td><label class="control-label">Màu sắc chính</label></td>
+                                <td>
+                                    <select class="form-control" name="sp.MauSac" id="sp_MauSac">
+                                        <option value="Đỏ">Đỏ</option>
+                                        <option value="Xanh">Xanh</option>
+                                        <option value="Vàng">Vàng</option>
+                                        <option value="Đen">Đen</option>
+                                        <option value="Trắng">Trắng</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><label class="control-label">Kích cỡ chính</label></td>
+                                <td>
+                                    <select class="form-control" name="sp.Size" id="sp_Size">
+                                        <option value="S">S</option>
+                                        <option value="M">M</option>
+                                        <option value="L">L</option>
+                                        <option value="XL">XL</option>
+                                        <option value="XXL">XXL</option>
+                                    </select>
+                                </td>
+                                <td><label class="control-label">Giảm giá (%)</label></td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <input type="number" step="0.01" min="0" max="1" class="form-control" name="sp.GiamGia" id="sp_GiamGia" value="@sp.GiamGia" style="flex:1;" />
+                                        <span id="badgeGiamGiaHienTai" style="background:#dc2626; color:#fff; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700;">0%</span>
+                                    </div>
+                                    <small style="color: #6b7280; font-size:10px; display:block; margin-top:2px;">Nhập giá trị từ 0 đến 1 (ví dụ: 0.1 = 10%)</small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><label class="control-label">Thông tin mô tả</label></td>
+                                <td colspan="3">@Html.TextAreaFor(model => sp.ThongTin, new { @class = "form-control", rows = "2", id = "sp_ThongTin" })</td>
+                            </tr>
+                            <tr>
+                                <td><label class="control-label">Tải nhiều ảnh</label></td>
+                                <td colspan="3">
+                                    <input type="file" name="Images" id="sp_images" class="form-control" multiple accept="image/*" />
+                                    <div id="preview-images" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:10px;"></div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <h4 style="font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:#111; margin-top:24px; margin-bottom:12px; border-bottom:1px solid #e5e7eb; padding-bottom:8px;">Biến thể sản phẩm (Màu, Size, Số lượng, Giá)</h4>
+                        
+                        <table class="table table-bordered" id="variant-table">
+                            <thead>
+                                <tr>
+                                    <th>Màu sắc</th>
+                                    <th>Kích cỡ</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Giảm giá (%)</th>
+                                    <th style="width: 80px;">Tác vụ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Variant rows populated dynamically -->
+                            </tbody>
+                        </table>
+                        
+                        <button type="button" class="btn btn-premium-outline" id="add-variant-row" style="padding: 6px 14px; font-size:10px; margin-bottom: 20px;">
+                            Thêm biến thể
+                        </button>
+                        
+                        <p class="text-danger text-center font-bold" id="errorName" style="margin: 4px 0; font-size: 12px;"></p>
+                        <p class="text-danger text-center font-bold" id="errorQuantity" style="margin: 4px 0; font-size: 12px;"></p>
+                        <p class="text-danger text-center font-bold" id="loianh" style="margin: 4px 0; font-size: 12px;"></p>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-premium-outline" data-dismiss="modal">Đóng</button>
+                        <input type="button" class="btn btn-premium-dark editsanphamclick" id="EditSanPhamX" value="Cập nhật" />
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Price History Modal Dialog -->
+<div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="priceHistoryLabel" id="priceHistoryModal">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="border-bottom: 1px solid #e5e7eb; padding: 16px 20px;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="priceHistoryLabel" style="font-weight: 700; color: #111827;">Lịch sử thay đổi giá</h4>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div style="margin-bottom: 15px;">
+                    <span style="font-size: 13px; color: #4b5563;">Sản phẩm:</span>
+                    <strong id="priceHistoryProductName" style="font-size: 15px; color: #111827; margin-left: 5px;"></strong>
+                </div>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table admin-table" id="priceHistoryTable" style="margin-bottom: 0; width:100%;">
+                        <thead>
+                            <tr style="background-color: #f9fafb;">
+                                <th>Thời gian</th>
+                                <th>Loại thay đổi</th>
+                                <th>Chi tiết</th>
+                                <th class="text-right">Giá cũ</th>
+                                <th class="text-right">Giá mới</th>
+                                <th>Người thay đổi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loaded via AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="priceHistoryEmpty" class="alert alert-info" style="display: none; margin-bottom: 0; margin-top: 10px;">
+                    Sản phẩm này chưa có lịch sử thay đổi giá.
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid #e5e7eb; padding: 12px 20px;">
+                <button type="button" class="btn btn-premium-outline" data-dismiss="modal" style="padding: 6px 14px; text-transform:none;">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getVariantRowHtml() {
+        return `<tr>
+            <td>
+                <select name="Variants[][MauSac]" class="form-control">
+                    <option value="Đỏ">Đỏ</option>
+                    <option value="Xanh">Xanh</option>
+                    <option value="Vàng">Vàng</option>
+                    <option value="Đen">Đen</option>
+                    <option value="Trắng">Trắng</option>
+                </select>
+            </td>
+            <td>
+                <select name="Variants[][Size]" class="form-control">
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                    <option value="XXL">XXL</option>
+                </select>
+            </td>
+            <td><input type="number" name="Variants[][SoLuong]" class="form-control" min="0" value="0" /></td>
+            <td><input type="number" name="Variants[][DonGia]" class="form-control" min="0" step="1000" value="0" /></td>
+            <td><input type="number" name="Variants[][GiamGia]" class="form-control" min="0" max="1" step="0.01" placeholder="0.1 = 10%" value="" /></td>
+            <td class="text-center"><button type="button" class="btn btn-danger btn-sm remove-variant-row" style="padding:4px 8px; font-size:11px;">Xóa</button></td>
+        </tr>`;
+    }
+
+    $(document).ready(function() {
+        $('#add-variant-row').click(function() {
+            $('#variant-table tbody').append(getVariantRowHtml());
+            updateTotalQuantityFromVariants();
+        });
+        
+        $(document).on('click', '.remove-variant-row', function() {
+            $(this).closest('tr').remove();
+            updateTotalQuantityFromVariants();
+        });
+        
+        $(document).on('input', '#variant-table tbody input[name="Variants[][SoLuong]"]', function () {
+            updateTotalQuantityFromVariants();
+        });
+    });
+
+    $(document).on("click", ".edit_sanpham", function () {
+        var MaSanPham = $(this).data('id');
+        var tensp = $(this).data('tensp');
+        var soLuong = $(this).data('soluong');
+        var DonGia = $(this).data('dongia');
+        var ThongTin = $(this).data('thongtin');
+        var Man = $(this).data('man');
+        var Woman = $(this).data('woman');
+        var GiamGia = $(this).data('giamgia');
+        var variants = $(this).attr('data-variants');
+        try { variants = JSON.parse(variants); } catch(e) { variants = []; }
+        
+        var tbody = $("#variant-table tbody");
+        tbody.empty();
+        
+        if (variants && variants.length > 0) {
+            variants.forEach(function (v) {
+                var row = `<tr>
+                    <td>
+                        <select name="Variants[][MauSac]" class="form-control">
+                            <option value="Đỏ" ${v.MauSac === 'Đỏ' ? 'selected' : ''}>Đỏ</option>
+                            <option value="Xanh" ${v.MauSac === 'Xanh' ? 'selected' : ''}>Xanh</option>
+                            <option value="Vàng" ${v.MauSac === 'Vàng' ? 'selected' : ''}>Vàng</option>
+                            <option value="Đen" ${v.MauSac === 'Đen' ? 'selected' : ''}>Đen</option>
+                            <option value="Trắng" ${v.MauSac === 'Trắng' ? 'selected' : ''}>Trắng</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select name="Variants[][Size]" class="form-control">
+                            <option value="S" ${v.Size === 'S' ? 'selected' : ''}>S</option>
+                            <option value="M" ${v.Size === 'M' ? 'selected' : ''}>M</option>
+                            <option value="L" ${v.Size === 'L' ? 'selected' : ''}>L</option>
+                            <option value="XL" ${v.Size === 'XL' ? 'selected' : ''}>XL</option>
+                            <option value="XXL" ${v.Size === 'XXL' ? 'selected' : ''}>XXL</option>
+                        </select>
+                    </td>
+                    <td><input type="number" name="Variants[][SoLuong]" class="form-control" min="0" value="${v.SoLuong}" /></td>
+                    <td><input type="number" name="Variants[][DonGia]" class="form-control" min="0" step="1000" value="${v.DonGia}" /></td>
+                    <td><input type="number" name="Variants[][GiamGia]" class="form-control" min="0" max="1" step="0.01" placeholder="0.1 = 10%" value="${typeof v.GiamGia !== 'undefined' && v.GiamGia !== null ? v.GiamGia : ''}" /></td>
+                    <td class="text-center"><button type="button" class="btn btn-danger btn-sm remove-variant-row" style="padding:4px 8px; font-size:11px;">Xóa</button></td>
+                </tr>`;
+                tbody.append(row);
+            });
+        } else {
+            tbody.append(getVariantRowHtml());
+        }
+        
+        $(".modal-body #sp_MaSanPham").val(MaSanPham);
+        $(".modal-body #sp_TenSanPham").val(tensp);
+        $(".modal-body #sp_SoLuong").val(soLuong);
+        $(".modal-body #sp_DonGia").val(DonGia);
+        $(".modal-body #sp_Man").val(Man);
+        $(".modal-body #sp_Woman").val(Woman);
+        $(".modal-body #sp_ThongTin").val(ThongTin);
+        $(".modal-body #sp_GiamGia").val(GiamGia);
+        
+        // Update discount badge text
+        var val = parseFloat(GiamGia);
+        var badge = $('#badgeGiamGiaHienTai');
+        if (!isNaN(val) && val > 0) {
+            badge.text('-' + (val * 100).toFixed(0) + '%');
+        } else {
+            badge.text('0%');
+        }
+        
+        updateTotalQuantityFromVariants();
+        $(".modal-footer #EditSanPhamX").val("Cập nhật");
+        $(".modal-header #myModalLabel").html("Sửa sản phẩm");
+        $(".add-review #loianh").html(" ");
+        $('#create_and_edit').modal('show');
+    });
+
+    $(document).on("click", "#themsanpham", function () {
+        $(".modal-body #sp_MaSanPham").val("0");
+        $(".modal-body #sp_TenSanPham").val("");
+        $(".modal-body #sp_SoLuong").val("0");
+        $(".modal-body #sp_DonGia").val("0");
+        $(".modal-body #sp_ThongTin").val("");
+        $(".modal-body #sp_GiamGia").val("0");
+        $('#badgeGiamGiaHienTai').text('0%');
+        
+        var tbody = $("#variant-table tbody");
+        tbody.empty();
+        tbody.append(getVariantRowHtml());
+        
+        $(".modal-footer #EditSanPhamX").val("Thêm");
+        $(".modal-header #myModalLabel").html("Thêm sản phẩm");
+        $(".add-review #loianh").html(" ");
+        $('#create_and_edit').modal('show');
+    });
+
+    $(document).on("click", ".view-price-history", function () {
+        var productId = $(this).data('id');
+        var productName = $(this).data('tensp');
+        
+        $('#priceHistoryProductName').text(productName);
+        var tbody = $('#priceHistoryTable tbody');
+        tbody.empty();
+        $('#priceHistoryEmpty').hide();
+        $('#priceHistoryTable').show();
+        
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetPriceHistory", "Admin")',
+            data: { id: productId },
+            success: function (res) {
+                if (res.error) {
+                    toastr.error(res.message);
+                    return;
+                }
+                
+                if (res && res.length > 0) {
+                    res.forEach(function (log) {
+                        var dateVal = log.ChangedAt;
+                        var dateStr = '';
+                        if (dateVal) {
+                            var date;
+                            if (dateVal.indexOf('/Date(') >= 0) {
+                                date = new Date(parseInt(dateVal.replace(/\/Date\((-?\d+)\)\//, '$1')));
+                            } else {
+                                date = new Date(dateVal);
+                            }
+                            dateStr = date.toLocaleString('vi-VN');
+                        }
+                        
+                        var oldPriceStr = log.OldPrice === 0 ? '—' : parseFloat(log.OldPrice).toLocaleString('vi-VN') + '₫';
+                        var newPriceStr = parseFloat(log.NewPrice).toLocaleString('vi-VN') + '₫';
+                        
+                        var detailsStr = log.VariantDetails ? log.VariantDetails : 'Giá gốc';
+                        
+                        var row = `<tr>
+                            <td style="font-size: 13px; color: #4b5563;">${dateStr}</td>
+                            <td><span class="cat-tag" style="font-size: 11px;">${log.ChangeType}</span></td>
+                            <td class="font-semibold" style="font-size: 13px;">${detailsStr}</td>
+                            <td class="text-right" style="color: #6b7280; text-decoration: line-through; font-size: 13px;">${oldPriceStr}</td>
+                            <td class="text-right font-semibold" style="color: #dc2626; font-size: 13px;">${newPriceStr}</td>
+                            <td style="font-size: 13px; color: #4b5563;">${log.ChangedBy}</td>
+                        </tr>`;
+                        tbody.append(row);
+                    });
+                } else {
+                    $('#priceHistoryTable').hide();
+                    $('#priceHistoryEmpty').show();
+                }
+                $('#priceHistoryModal').modal('show');
+            },
+            error: function () {
+                toastr.error('Có lỗi xảy ra khi lấy lịch sử giá.');
+            }
+        });
+    });
+
+    $(document).ready(function () {
+        $('#sp_GiamGia').on('input', function() {
+            var val = parseFloat(this.value);
+            if (val > 1) this.value = 1;
+            if (val < 0) this.value = 0;
+            var badge = $('#badgeGiamGiaHienTai');
+            if (!isNaN(val) && val > 0) {
+                badge.text('-' + (val * 100).toFixed(0) + '%');
+            } else {
+                badge.text('0%');
+            }
+        });
+
+        var form = document.getElementById("from-product");
+        $('.editsanphamclick').click(function () {
+            var image1 = document.getElementById("sp_hinh1");
+            var error = 0;
+            var codeProduct = $("#sp_TenSanPham").val();
+            var quantity = $("#sp_SoLuong").val();
+            
+            if (quantity == '' || quantity == undefined) {
+                error++;
+                $('#errorQuantity').text('Số lượng sản phẩm bắt buộc nhập');
+            } else {
+                $('#errorQuantity').text('');
+            }
+            if (codeProduct == '' || codeProduct == undefined) {
+                error++;
+                $('#errorName').text('Tên sản phẩm bắt buộc nhập');
+            } else {
+                $('#errorName').text('');
+            }
+            
+            var id = $('#sp_MaSanPham').val();
+            if (id == "0") {
+                if (image1.files.length == 0) {
+                    error++;
+                    $('#loianh').text('Lỗi không được để trống hình ảnh 1');
+                } else {
+                    $('#loianh').text('');
+                }
+            } else {
+                $('#loianh').text('');
+            }
+
+            if (error > 0)
+                return false;
+            else
+                form.submit();
+        });
+    });
+</script>

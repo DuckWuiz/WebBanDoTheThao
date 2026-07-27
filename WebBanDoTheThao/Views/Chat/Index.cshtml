@@ -1,0 +1,60 @@
+﻿@model IEnumerable<WebBanDoTheThao.Models.ChatMessage>
+@{
+    Layout = "~/Views/Layout/UserChatLayout.cshtml";
+    ViewBag.Title = "Chat với Admin";
+    string currentUser = "admin";
+    if (Session["login"] != null)
+    {
+        var tv = Session["login"] as WebBanDoTheThao.Models.thanhvien;
+        currentUser = tv != null ? tv.TenDangNhap : currentUser;
+    }
+    else if (Session["user"] != null)
+    {
+        currentUser = Session["user"].ToString();
+    }
+    string otherUser = ViewBag.OtherUser as string ?? "admin";
+    int? orderId = ViewBag.OrderId as int?;
+    var defaultMessage = orderId.HasValue ? string.Format("Nhờ admin kiểm tra giúp đơn hàng #{0}.", orderId.Value) : string.Empty;
+}
+<h2>Chat với @otherUser</h2>
+<div style="max-width:600px;margin:auto;">
+    @if (orderId.HasValue)
+    {
+        <div style="margin-bottom:10px;padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;color:#1e3a8a;">
+            Bạn đang hỏi về đơn hàng <strong>#@orderId.Value</strong>.
+            <a href="@Url.Action("ChiTietDonHang", "Home", new { id = orderId.Value })" style="margin-left:6px;">Xem lại chi tiết đơn</a>
+        </div>
+    }
+    <div style="border:1px solid #ccc;min-height:300px;padding:10px;background:#fafafa;max-height:400px;overflow-y:auto;">
+        @if (!Model.Any())
+        {
+            <div style="color:gray;text-align:center;">Chưa có tin nhắn nào.</div>
+        }
+        else
+        {
+            foreach (var msg in Model)
+            {
+                if (msg.Sender == currentUser)
+                {
+                    <div style="text-align:right;margin:5px 0;">
+                        <span style="display:inline-block;background:#e0f7fa;padding:6px 12px;border-radius:12px;">@msg.Content</span>
+                        <span style="font-size:11px;color:#888;">@msg.SentAt.ToString("HH:mm dd/MM")</span>
+                    </div>
+                }
+                else
+                {
+                    <div style="text-align:left;margin:5px 0;">
+                        <span style="display:inline-block;background:#fff3e0;padding:6px 12px;border-radius:12px;">@msg.Content</span>
+                        <span style="font-size:11px;color:#888;">@msg.SentAt.ToString("HH:mm dd/MM")</span>
+                    </div>
+                }
+            }
+        }
+    </div>
+    <form action="@Url.Action("Send", "Chat")" method="post" style="margin-top:10px;display:flex;gap:8px;">
+        <input type="hidden" name="receiver" value="@otherUser" />
+        <input type="hidden" name="orderId" value="@(orderId.HasValue ? orderId.Value.ToString() : "")" />
+        <input type="text" name="content" value="@defaultMessage" class="form-control" style="flex:1;" placeholder="Nhập tin nhắn..." autocomplete="off" required />
+        <button type="submit" class="btn btn-primary">Gửi</button>
+    </form>
+</div> 

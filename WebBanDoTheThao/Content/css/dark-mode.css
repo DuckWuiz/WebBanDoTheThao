@@ -1,0 +1,365 @@
+/* Dark Mode Toggle Button */
+.header-right ul li .dark-mode-toggle,
+.dark-mode-toggle {
+    background: #ffffff !important;
+    border: 2px solid #ffa500 !important;
+    cursor: pointer !important;
+    font-size: 18px !important;
+    padding: 8px 12px !important;
+    border-radius: 50% !important;
+    transition: all 0.3s ease !important;
+    margin: 0 3px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    z-index: 1050 !important;
+    position: relative !important;
+    vertical-align: middle !important;
+    line-height: 1 !important;
+}
+
+.dark-mode-toggle:hover {
+    background-color: #ffa500 !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 8px rgba(255, 165, 0, 0.3) !important;
+}
+
+.dark-mode-toggle:hover i {
+    color: white !important;
+}
+
+.dark-mode-toggle:focus {
+    outline: 2px solid #ffa500 !important;
+    outline-offset: 2px !important;
+}
+
+body.dark-mode .dark-mode-toggle {
+    background: #333 !important;
+    border-color: #ffa500 !important;
+}
+
+body.dark-mode .dark-mode-toggle:hover {
+    background-color: #ffa500 !important;
+}
+
+.dark-mode-toggle i {
+    color: #ffa500 !important;
+    transition: color 0.3s ease !important;
+    font-size: 18px !important;
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    background-color: #1a1a1a !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .header {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+    border-bottom: 1px solid #444;
+}
+
+body.dark-mode .header ul li {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .header-bot {
+    background-color: #2a2a2a !important;
+}
+
+body.dark-mode .search-container input {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .search-container input:focus {
+    border-color: #ffa500 !important;
+    box-shadow: 0 0 0 2px rgba(255, 165, 0, 0.1) !important;
+}
+
+body.dark-mode .search-container input::placeholder {
+    color: #888 !important;
+}
+
+body.dark-mode .section_room select,
+body.dark-mode .frm-field {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode a {
+    color: #ffa500 !important;
+}
+
+body.dark-mode a:hover {
+    color: #ff8c00 !important;
+}
+
+body.dark-mode .footer {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+    border-top: 1px solid #444;
+}
+
+body.dark-mode .footer-grid-w3 {
+    background-color: #2a2a2a !important;
+}
+
+body.dark-mode .footer h3 {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .footer-grid-w3 ul li a {
+    color: #b0b0b0 !important;
+}
+
+body.dark-mode .footer-grid-w3 ul li a:hover {
+    color: #ffa500 !important;
+}
+
+body.dark-mode .navbar {
+    background-color: #2a2a2a !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .navbar-default .navbar-nav > li > a {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .navbar-default .navbar-nav > li > a:hover,
+body.dark-mode .navbar-default .navbar-nav > li > a:focus {
+    color: #ffa500 !important;
+    background-color: #333 !important;
+}
+
+body.dark-mode .nav > li > a:hover,
+body.dark-mode .nav > li > a:focus {
+    background-color: #333 !important;
+}
+
+body.dark-mode .dropdown-menu {
+    background-color: #2a2a2a !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .dropdown-menu > li > a {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .dropdown-menu > li > a:hover {
+    background-color: #333 !important;
+    color: #ffa500 !important;
+}
+
+body.dark-mode .col-md-4,
+body.dark-mode .col-md-3,
+body.dark-mode .col-md-6,
+body.dark-mode .col-md-12,
+body.dark-mode .col-xs-4,
+body.dark-mode .col-xs-6 {
+    background-color: transparent !important;
+}
+
+body.dark-mode .product {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #444 !important;
+}
+
+body.dark-mode .product-name {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .product-price {
+    color: #ffa500 !important;
+}
+
+body.dark-mode .btn-default {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .btn-default:hover {
+    background-color: #444 !important;
+}
+
+body.dark-mode .btn-primary {
+    background-color: #ffa500 !important;
+    border-color: #ffa500 !important;
+}
+
+body.dark-mode .btn-primary:hover {
+    background-color: #ff8c00 !important;
+    border-color: #ff8c00 !important;
+}
+
+body.dark-mode .btn-info {
+    background-color: #0099ff !important;
+    border-color: #0099ff !important;
+}
+
+body.dark-mode .form-control {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .form-control:focus {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #ffa500 !important;
+    box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25) !important;
+}
+
+body.dark-mode .form-control::placeholder {
+    color: #888 !important;
+}
+
+body.dark-mode .alert {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .modal-content {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .modal-header {
+    background-color: #1a1a1a !important;
+    border-bottom-color: #444 !important;
+}
+
+body.dark-mode .modal-header .close {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode table {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode table thead {
+    background-color: #1a1a1a !important;
+}
+
+body.dark-mode table tbody tr:hover {
+    background-color: #333 !important;
+}
+
+body.dark-mode .pagination > li > a,
+body.dark-mode .pagination > li > span {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .pagination > li > a:hover,
+body.dark-mode .pagination > li.active > a {
+    background-color: #ffa500 !important;
+    border-color: #ffa500 !important;
+    color: white !important;
+}
+
+body.dark-mode .panel {
+    background-color: #2a2a2a !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .panel-heading {
+    background-color: #1a1a1a !important;
+    border-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .panel-body {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .well {
+    background-color: #2a2a2a !important;
+    border-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode input[type="text"],
+body.dark-mode input[type="email"],
+body.dark-mode input[type="password"],
+body.dark-mode input[type="number"],
+body.dark-mode textarea,
+body.dark-mode select {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode input[type="text"]:focus,
+body.dark-mode input[type="email"]:focus,
+body.dark-mode input[type="password"]:focus,
+body.dark-mode input[type="number"]:focus,
+body.dark-mode textarea:focus,
+body.dark-mode select:focus {
+    background-color: #333 !important;
+    color: #e0e0e0 !important;
+    border-color: #ffa500 !important;
+}
+
+body.dark-mode .breadcrumb {
+    background-color: #2a2a2a !important;
+}
+
+body.dark-mode .breadcrumb > li + li:before {
+    color: #888 !important;
+}
+
+body.dark-mode .breadcrumb > li > a {
+    color: #ffa500 !important;
+}
+
+body.dark-mode .scroll-image {
+    background-color: #333 !important;
+}
+
+body.dark-mode .h1, body.dark-mode .h2, body.dark-mode .h3, 
+body.dark-mode .h4, body.dark-mode .h5, body.dark-mode .h6,
+body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, 
+body.dark-mode h4, body.dark-mode h5, body.dark-mode h6 {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .label-default {
+    background-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .badge {
+    background-color: #ffa500 !important;
+    color: white !important;
+}
+
+/* Hide elements in dark mode if needed */
+body.dark-mode .img-responsive {
+    opacity: 0.9;
+    transition: opacity 0.3s ease;
+}
+
+/* Smooth transition */
+body, body.dark-mode {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body
+ * {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}

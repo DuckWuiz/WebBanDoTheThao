@@ -1,0 +1,42 @@
+﻿@model List<WebBanDoTheThao.Models.dondat>
+@{
+    ViewBag.Title = "Các đơn đã đặt";
+    Layout = "~/Views/Layout/ProductLayout.cshtml";
+}
+<div class="container mt-5">
+    <h2 class="mb-4 text-primary" style="font-weight:700;">Các đơn đã đặt</h2>
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">Bạn chưa có đơn hàng nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+        <table class="table table-hover table-bordered shadow-sm rounded" style="background:#fff;">
+            <thead class="thead-dark" style="background:#2b3a55;color:white;">
+                <tr>
+                    <th class="text-center">Mã đơn</th>
+                    <th class="text-center">Ngày đặt</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-center">Nơi giao</th>
+                    <th class="text-center">Xem chi tiết</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var d in Model)
+            {
+                <tr style="transition:background 0.2s;">
+                    <td class="text-center align-middle">@d.MaDonDat</td>
+                    <td class="text-center align-middle">@(d.NgayDat.HasValue ? d.NgayDat.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
+                    <td class="text-center align-middle"><span class="badge badge-info" style="font-size:1em;">@d.TrangThai</span></td>
+                    <td class="text-center align-middle">@d.NoiGiao</td>
+                    <td class="text-center align-middle">
+                        <a href="@Url.Action("ChiTietDonHang", "Home", new { id = d.MaDonDat })" class="btn btn-sm btn-warning font-weight-bold shadow">Xem</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    }
+</div> 

@@ -1,0 +1,270 @@
+﻿@using WebBanDoTheThao.Models
+@model BlogPost
+@{
+    ViewBag.Title = Model != null ? Model.Title : "Blog";
+    Layout = "~/Views/Layout/ProductLayout.cshtml";
+    var related = ViewBag.RelatedPosts as List<BlogPost> ?? new List<BlogPost>();
+
+    var localGalleryMap = new Dictionary<string, List<string>>
+    {
+        {
+            "chon-do-chay-bo-cho-nguoi-moi",
+            new List<string>
+            {
+                "~/Content/images/Blog/chay-bo-30-phut-giam-bao-nhieu-calo-1-768x402.jpg",
+                "~/Content/images/Blog/cach-phoi-do-voi-ao-khoac-keo-khoa--768x402.jpg",
+                "~/Content/images/Blog/top-ao-khoac-gio-2-lop--768x402.jpg"
+            }
+        },
+        {
+            "mix-do-gym-nam-don-gian",
+            new List<string>
+            {
+                "~/Content/images/Blog/body-weight-3616-768x576.jpg",
+                "~/Content/images/Blog/mix-ao-khoac-jean-form-rong--768x402.jpg",
+                "~/Content/images/Blog/phoi-do-voi-ao-varsity-jacket--768x402.jpg"
+            }
+        },
+        {
+            "huong-dan-chon-size-do-the-thao",
+            new List<string>
+            {
+                "~/Content/images/Blog/cach-chon-size-gang-boxing-chuan-bang-size-chi-tiet-tap-dinh-cao-6115-768x576.jpg",
+                "~/Content/images/Blog/kinh-boi-co-ong-tho-huong-dan-su-dung-chi-tiet-tu-a-z-6101-768x576.jpg",
+                "~/Content/images/Blog/quat-la-gi-1-768x402.jpg"
+            }
+        },
+        {
+            "lich-tap-3-buoi-moi-tuan",
+            new List<string>
+            {
+                "~/Content/images/Blog/top-ao-khoac-gio-2-lop--768x402.jpg",
+                "~/Content/images/Blog/tong-hop-ao-khoac-local-brand-re-768x402.jpg",
+                "~/Content/images/Blog/ao-khoac-jean-local-brand--768x402.jpg"
+            }
+        },
+        {
+            "bao-quan-do-the-thao-ben-lau",
+            new List<string>
+            {
+                "~/Content/images/Blog/quat-la-gi-1-768x402.jpg",
+                "~/Content/images/Blog/tong-hop-ao-khoac-local-brand-re-768x402.jpg",
+                "~/Content/images/Blog/ao-khoac-jean-local-brand--768x402.jpg"
+            }
+        },
+        {
+            "goi-y-trang-phuc-cau-long",
+            new List<string>
+            {
+                "~/Content/images/Blog/co-nen-mua-do-boi-giu-nhiet-khong-giai-dap-tu-a-z-cung-coolmate-6139-768x576.jpg",
+                "~/Content/images/Blog/phoi-do-voi-ao-varsity-jacket--768x402.jpg",
+                "~/Content/images/Blog/mix-ao-khoac-jean-form-rong--768x402.jpg"
+            }
+        },
+        {
+            "ao-khoac-jean-local-brand-de-phoi",
+            new List<string>
+            {
+                "~/Content/images/Blog/ao-khoac-jean-local-brand--768x402.jpg",
+                "~/Content/images/Blog/mix-ao-khoac-jean-form-rong--768x402.jpg",
+                "~/Content/images/Blog/tong-hop-ao-khoac-local-brand-re-768x402.jpg"
+            }
+        },
+        {
+            "phoi-do-voi-ao-khoac-keo-khoa",
+            new List<string>
+            {
+                "~/Content/images/Blog/cach-phoi-do-voi-ao-khoac-keo-khoa--768x402.jpg",
+                "~/Content/images/Blog/top-ao-khoac-gio-2-lop--768x402.jpg",
+                "~/Content/images/Blog/phoi-do-voi-ao-varsity-jacket--768x402.jpg"
+            }
+        },
+        {
+            "kinh-boi-ong-tho-su-dung-dung-cach",
+            new List<string>
+            {
+                "~/Content/images/Blog/kinh-boi-co-ong-tho-huong-dan-su-dung-chi-tiet-tu-a-z-6101-768x576.jpg",
+                "~/Content/images/Blog/body-weight-3616-768x576.jpg",
+                "~/Content/images/Blog/co-nen-mua-do-boi-giu-nhiet-khong-giai-dap-tu-a-z-cung-coolmate-6139-768x576.jpg"
+            }
+        },
+        {
+            "mix-ao-khoac-jean-form-rong-cuc-chat",
+            new List<string>
+            {
+                "~/Content/images/Blog/mix-ao-khoac-jean-form-rong--768x402.jpg",
+                "~/Content/images/Blog/ao-khoac-jean-local-brand--768x402.jpg",
+                "~/Content/images/Blog/cach-phoi-do-voi-ao-khoac-keo-khoa--768x402.jpg"
+            }
+        },
+        {
+            "phoi-do-voi-varsity-jacket-hien-dai",
+            new List<string>
+            {
+                "~/Content/images/Blog/phoi-do-voi-ao-varsity-jacket--768x402.jpg",
+                "~/Content/images/Blog/tong-hop-ao-khoac-local-brand-re-768x402.jpg",
+                "~/Content/images/Blog/top-ao-khoac-gio-2-lop--768x402.jpg"
+            }
+        },
+        {
+            "tong-hop-ao-khoac-local-brand-gia-tot",
+            new List<string>
+            {
+                "~/Content/images/Blog/tong-hop-ao-khoac-local-brand-re-768x402.jpg",
+                "~/Content/images/Blog/ao-khoac-jean-local-brand--768x402.jpg",
+                "~/Content/images/Blog/cach-phoi-do-voi-ao-khoac-keo-khoa--768x402.jpg"
+            }
+        }
+    };
+
+    var gallery = new List<string>();
+    if (Model != null && localGalleryMap.ContainsKey(Model.Slug))
+    {
+        gallery = localGalleryMap[Model.Slug];
+    }
+    else if (Model != null && !string.IsNullOrWhiteSpace(Model.CoverImageUrl))
+    {
+        gallery.Add(Model.CoverImageUrl);
+    }
+}
+
+<div class="container" style="margin-top:24px;margin-bottom:44px;">
+    @if (Model == null)
+    {
+        <div class="alert alert-warning">Không tìm thấy bài viết.</div>
+    }
+    else
+    {
+        <a href="@Url.Action("Blog", "Home")" class="btn btn-default" style="margin-bottom:14px;">&larr; Quay lại Blog</a>
+
+        <div class="row">
+            <div class="col-md-8" style="margin-bottom:16px;">
+                <article style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;overflow:hidden;">
+                    <img src="@Url.Content(Model.CoverImageUrl)" alt="@Model.Title" style="width:100%;max-height:430px;object-fit:cover;" />
+
+                    <div style="padding:20px 22px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                            <span style="background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">@Model.Category</span>
+                            <span style="color:#64748b;font-size:13px;">@Model.PublishedAt.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <h1 style="margin:0 0 10px;color:#0f172a;font-weight:900;line-height:1.35;font-size:32px;">@Model.Title</h1>
+                        <p style="margin:0 0 14px;color:#334155;line-height:1.85;font-size:16px;">@Model.Excerpt</p>
+
+                        <div style="border-left:4px solid #f59e0b;background:#fffbeb;padding:12px 14px;margin-bottom:16px;">
+                            <strong style="color:#92400e;">Tóm tắt nhanh:</strong>
+                            <span style="color:#78350f;line-height:1.8;"> @Model.Content</span>
+                        </div>
+
+                        <h2 style="margin:0 0 8px;color:#0f172a;font-weight:800;font-size:24px;">1) Vì sao chủ đề này quan trọng?</h2>
+                        <p style="margin:0 0 14px;color:#334155;line-height:1.9;">
+                            Trong quá trình tập luyện, việc chọn đúng trang phục và phụ kiện ảnh hưởng trực tiếp tới hiệu suất vận động,
+                            khả năng phục hồi và cảm giác thoải mái trong suốt buổi tập. Bên cạnh tính thẩm mỹ, các yếu tố như độ thoáng,
+                            độ co giãn, độ bền đường may và khả năng thoát mồ hôi là những tiêu chí không nên bỏ qua.
+                        </p>
+
+                        @if (gallery.Count > 1)
+                        {
+                            <div style="margin:0 0 14px;">
+                                <img src="@Url.Content(gallery[1])" alt="@Model.Title" style="width:100%;border-radius:10px;object-fit:cover;" />
+                            </div>
+                        }
+
+                        <h2 style="margin:0 0 8px;color:#0f172a;font-weight:800;font-size:24px;">2) Checklist chọn đồ thực tế</h2>
+                        <ul style="margin:0 0 14px;padding-left:18px;color:#334155;line-height:1.9;">
+                            <li>Ưu tiên chất liệu thoáng khí, khô nhanh, không gây bí khi vận động dài.</li>
+                            <li>Chọn form vừa cơ thể: đủ ôm để gọn gàng nhưng không bó gây hạn chế biên độ.</li>
+                            <li>Kiểm tra vùng vai, nách, đùi và đầu gối để tránh cấn khi thực hiện động tác lớn.</li>
+                            <li>Nếu bạn tập ngoài trời, nên có thêm lớp áo khoác nhẹ chống gió/chống tia UV.</li>
+                            <li>Giày cần phù hợp mặt sàn và môn tập để hạn chế chấn thương cổ chân, đầu gối.</li>
+                        </ul>
+
+                        <h2 style="margin:0 0 8px;color:#0f172a;font-weight:800;font-size:24px;">3) Những lỗi thường gặp</h2>
+                        <p style="margin:0 0 10px;color:#334155;line-height:1.9;">
+                            Nhiều người thường chọn đồ theo cảm quan thay vì theo cường độ vận động. Ví dụ, chọn áo quá dày trong khi tập cardio,
+                            dùng quần kém co giãn cho bài tập thân dưới hoặc chọn giày thiên lifestyle thay vì giày training/chạy bộ chuyên dụng.
+                        </p>
+                        <p style="margin:0 0 14px;color:#334155;line-height:1.9;">
+                            Một lỗi khác là bỏ qua quy trình bảo quản: giặt nước nóng, sấy nhiệt cao liên tục và sử dụng quá nhiều nước xả vải,
+                            khiến chất liệu mất khả năng thấm hút. Để đồ bền và giữ form tốt, nên giặt nhẹ, phơi thoáng và phân loại vải trước khi giặt.
+                        </p>
+
+                        @if (gallery.Count > 2)
+                        {
+                            <div style="margin:0 0 14px;">
+                                <img src="@Url.Content(gallery[2])" alt="@Model.Title" style="width:100%;border-radius:10px;object-fit:cover;" />
+                            </div>
+                        }
+
+                        <h2 style="margin:0 0 8px;color:#0f172a;font-weight:800;font-size:24px;">4) Gợi ý áp dụng ngay trong tuần này</h2>
+                        <ol style="margin:0 0 14px;padding-left:18px;color:#334155;line-height:1.9;">
+                            <li>Lọc tủ đồ hiện tại theo tiêu chí: còn fit, còn thoáng, còn phù hợp môn tập.</li>
+                            <li>Thay mới 1-2 món cơ bản có tần suất dùng cao trước (áo tập, quần tập, giày).</li>
+                            <li>Thử 1 set đơn giản, trung tính để dễ phối và dùng đa tình huống.</li>
+                            <li>Theo dõi cảm giác trong 2 tuần để điều chỉnh size/chất liệu hợp hơn.</li>
+                        </ol>
+
+                        <div style="border:1px solid #dbeafe;background:#eff6ff;border-radius:10px;padding:12px 14px;">
+                            <h3 style="margin:0 0 8px;color:#1e3a8a;font-size:18px;font-weight:800;">Câu hỏi nhanh (FAQ)</h3>
+                            <p style="margin:0 0 6px;color:#1e40af;"><strong>Nên ưu tiên chất liệu hay kiểu dáng?</strong> Chất liệu trước, kiểu dáng sau.</p>
+                            <p style="margin:0 0 6px;color:#1e40af;"><strong>Có thể kết hợp ưu đãi thành viên khi mua đồ tập?</strong> Có, nếu đơn hàng đủ điều kiện hệ thống.</p>
+                            <p style="margin:0;color:#1e40af;"><strong>Không chắc size thì làm sao?</strong> Nhắn tư vấn nhanh để được gợi ý theo chiều cao/cân nặng.</p>
+                        </div>
+
+                        @if (Model.Tags != null && Model.Tags.Any())
+                        {
+                            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+                                @foreach (var tag in Model.Tags)
+                                {
+                                    <span style="border:1px solid #cbd5e1;color:#475569;padding:4px 10px;border-radius:999px;font-size:12px;">#@tag</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </article>
+            </div>
+
+            <div class="col-md-4" style="margin-bottom:16px;">
+                <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;margin-bottom:14px;">
+                    <h3 style="margin:0 0 10px;color:#0f172a;font-weight:800;font-size:20px;">Mục lục bài viết</h3>
+                    <ul style="margin:0;padding-left:18px;line-height:1.9;color:#334155;">
+                        <li>Vì sao chủ đề này quan trọng?</li>
+                        <li>Checklist chọn đồ thực tế</li>
+                        <li>Những lỗi thường gặp</li>
+                        <li>Gợi ý áp dụng ngay</li>
+                        <li>Câu hỏi nhanh (FAQ)</li>
+                    </ul>
+                </div>
+
+                <div style="border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;">
+                    <h3 style="margin:0 0 10px;color:#0f172a;font-weight:800;font-size:20px;">Liên kết nhanh</h3>
+                    <a href="@Url.Action("Blog", "Home")" style="display:block;margin-bottom:8px;color:#1d4ed8;">Xem tất cả bài blog</a>
+                    <a href="@Url.Action("MemberBenefits", "Home")" style="display:block;margin-bottom:8px;color:#1d4ed8;">Ưu đãi hạng thành viên</a>
+                    <a href="@Url.Action("About", "Home")" style="display:block;color:#1d4ed8;">Tìm hiểu về KS Sport</a>
+                </div>
+            </div>
+        </div>
+
+        if (related.Any())
+        {
+            <div style="margin-top:12px;">
+                <h3 style="font-weight:800;color:#0f172a;margin-bottom:14px;">Bài viết liên quan</h3>
+                <div class="row">
+                    @foreach (var post in related)
+                    {
+                        <div class="col-md-3 col-sm-6" style="margin-bottom:14px;">
+                            <a href="@Url.Action("BlogDetail", "Home", new { slug = post.Slug })" style="text-decoration:none;">
+                                <div style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;height:100%;">
+                                    <img src="@Url.Content(post.CoverImageUrl)" alt="@post.Title" style="width:100%;height:130px;object-fit:cover;" />
+                                    <div style="padding:10px;">
+                                        <div style="font-size:12px;color:#64748b;margin-bottom:6px;">@post.Category</div>
+                                        <div style="color:#0f172a;font-weight:700;line-height:1.45;">@post.Title</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

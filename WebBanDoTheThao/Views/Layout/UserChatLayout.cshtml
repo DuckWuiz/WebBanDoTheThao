@@ -1,0 +1,46 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Chat với admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="~/Content/css/bootstrap.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #f8faff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .user-chat-header {
+            background: #ff9800;
+            color: #fff;
+            padding: 18px 32px;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 2px 8px rgba(255,152,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .user-chat-header img {
+            height: 38px;
+            border-radius: 8px;
+            background: #fff;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="user-chat-header">
+        <img src="~/Content/images/logo.png" alt="User" onerror="this.style.display='none'" />
+        CHAT VỚI ADMIN
+    </div>
+    <div style="min-height:80vh;">
+        @RenderBody()
+    </div>
+</body>
+</html> 

@@ -1,0 +1,167 @@
+﻿@using WebBanDoTheThao.Models
+@using PagedList;
+@using PagedList.Mvc;
+@model IPagedList<WebBanDoTheThao.Models.sanpham>
+@{
+    int stt = Model.PageSize * (Model.PageNumber - 1);
+}
+
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Tên sản phẩm</th>
+            <th>Số lượng</th>
+            <th>Hình ảnh</th>
+            <th>Đơn giá</th>
+            <th>Thông tin</th>
+            <th>Nam</th>
+            <th>Nữ</th>
+            <th>Phân loại</th>
+            <th>Màu sắc</th>
+            <th>Kích cỡ</th>
+            <th>Danh sách Biến thể</th>
+            <th>Giảm giá</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            stt++;
+            bool hasDiscount = item.GiamGia != null && item.GiamGia > 0 && item.DonGia != null;
+            <tr>
+                <td class="text-center font-semibold text-muted">@stt</td>
+                <td class="font-semibold" style="max-width: 200px;">@item.TenSanPham</td>
+                <td class="text-center">
+                    @if ((item.SoLuong ?? 0) <= 0)
+                    {
+                        <span class="stock-badge stock-out">Hết hàng</span>
+                    }
+                    else
+                    {
+                        <span class="stock-badge">@item.SoLuong</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (!string.IsNullOrEmpty(item.HinhAnh1))
+                    {
+                        <img src="@Url.Content("~/Content/images/" + item.HinhAnh1)" alt="@item.TenSanPham" class="admin-thumb" />
+                    }
+                    else
+                    {
+                        <span class="text-muted" style="font-size: 11px;">Không có</span>
+                    }
+                </td>
+                <td class="font-semibold price-col">@String.Format("{0:N0}₫", item.DonGia)</td>
+                <td class="text-muted" style="font-size: 12px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@item.ThongTin">@item.ThongTin</td>
+                <td class="text-center">
+                    @if (item.Man == 1)
+                    {
+                        <span class="gender-tag tag-man">Nam</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (item.Woman == 1)
+                    {
+                        <span class="gender-tag tag-woman">Nữ</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+                <td>
+                    <span class="cat-tag">@(item.loaisp != null ? item.loaisp.TenLoai : "Chưa phân loại")</span>
+                </td>
+                <td><span style="font-size: 13px;">@item.MauSac</span></td>
+                <td><span class="size-tag">@item.Size</span></td>
+                <td>
+                    @if (item.SanPham_ChiTiet != null && item.SanPham_ChiTiet.Any())
+                    {
+                        <table class="admin-variants-table">
+                            <thead>
+                                <tr>
+                                    <th>Màu</th>
+                                    <th>Size</th>
+                                    <th>Tồn</th>
+                                    <th>Giá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in item.SanPham_ChiTiet)
+                                {
+                                    <tr>
+                                        <td>@v.MauSac</td>
+                                        <td class="text-center"><span class="v-size">@v.Size</span></td>
+                                        <td class="text-center font-semibold">@v.SoLuong</td>
+                                        <td>@String.Format("{0:N0}₫", v.DonGia)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <span class="text-muted" style="font-size: 11px;">Không có biến thể</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (hasDiscount)
+                    {
+                        var pct = item.GiamGia.Value > 1 ? item.GiamGia.Value / 100 : item.GiamGia.Value;
+                        <span class="discount-badge-admin">-@((pct * 100).ToString("0"))%</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted" style="font-size: 12px;">0%</span>
+                    }
+                </td>
+                <td class="text-center actions-cell">
+                    <span class="glyphicon glyphicon-edit edit_sanpham action-icon icon-edit" 
+                          title="Sửa sản phẩm"
+                          data-toggle="modal"
+                          data-target="#create_and_edit"
+                          data-id="@item.MaSanPham"
+                          data-tensp="@item.TenSanPham"
+                          data-soluong="@item.SoLuong"
+                          data-hinha1="@item.HinhAnh1"
+                          data-hinha2="@item.HinhAnh2"
+                          data-hinha3="@item.HinhAnh3"
+                          data-hinha4="@item.HinhAnh4"
+                          data-dongia="@item.DonGia"
+                          data-thongtin="@item.ThongTin"
+                          data-man="@item.Man"
+                          data-woman="@item.Woman"
+                          data-loaisp="@(item.loaisp != null ? item.loaisp.TenLoai : "Chưa phân loại")"
+                          data-giamgia="@item.GiamGia"
+                          data-variants='@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(item.SanPham_ChiTiet.Select(v => new { v.MauSac, v.Size, SoLuong = v.SoLuong ?? 0, DonGia = v.DonGia ?? 0, GiamGia = v.GiamGia ?? 0 })) )'
+                          ></span>
+                    <span class="glyphicon glyphicon-time view-price-history action-icon icon-history" 
+                          title="Lịch sử thay đổi giá"
+                          data-id="@item.MaSanPham"
+                          data-tensp="@item.TenSanPham"></span>
+                    <span class="glyphicon glyphicon-remove removesanpham action-icon icon-delete" 
+                          title="Xóa sản phẩm"
+                          data-toggle="modal"
+                          data-target="#editsanphamm"
+                          data-id="@item.MaSanPham"
+                          data-tensp="@item.TenSanPham"></span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="pagination-container-wrapper">
+    <div class="pagination-info">
+        Hiển thị trang <strong>@(Model.PageNumber > Model.PageCount ? 1 : Model.PageNumber)</strong> / @Model.PageCount (Tổng số @ViewBag.Count sản phẩm)
+    </div>
+    <div class="pagination-links">
+        @Html.PagedListPager(Model, page => Url.Action("Products", new { page = page, Search = ViewBag.Search }))
+    </div>
+</div>

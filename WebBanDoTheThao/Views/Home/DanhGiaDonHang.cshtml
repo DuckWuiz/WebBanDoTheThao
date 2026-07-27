@@ -1,0 +1,72 @@
+﻿@{
+    ViewBag.Title = "Đánh giá sản phẩm";
+    Layout = "~/Views/Layout/ProductLayout.cshtml";
+    var don = ViewBag.Don as WebBanDoTheThao.Models.dondat;
+    var ct = ViewBag.ChiTiet as WebBanDoTheThao.Models.ct_dondat;
+    var sanPham = ct != null ? ct.sanpham : null;
+    var existingReview = ViewBag.ExistingReview as WebBanDoTheThao.Models.OrderProductReview;
+    var formAction = existingReview != null ? "SuaDanhGiaDonHang" : "DanhGiaDonHang";
+}
+
+<div class="container mt-5" style="max-width:760px;">
+    <h2 class="mb-4 text-primary" style="font-weight:700;">@(existingReview != null ? "Cập nhật đánh giá" : "Đánh giá sản phẩm") theo đơn #@don.MaDonDat</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="panel panel-default" style="border-radius:10px;overflow:hidden;">
+        <div class="panel-body" style="display:flex;gap:16px;align-items:center;">
+            @if (sanPham != null)
+            {
+                <img src="@Url.Content("~/Content/images/" + sanPham.HinhAnh1)" alt="" style="width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid #eee;" />
+                <div>
+                    <div style="font-size:18px;font-weight:700;color:#2b3a55;">@sanPham.TenSanPham</div>
+                    <div style="color:#777;">Mã đơn: #@don.MaDonDat</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @using (Html.BeginForm(formAction, "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "panel panel-default", style = "padding:18px;border-radius:10px;" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="orderId" value="@don.MaDonDat" />
+        <input type="hidden" name="productId" value="@ct.MaSanPham" />
+
+        <div class="form-group">
+            <label style="font-weight:700;">Số sao</label>
+            <select class="form-control" name="stars" required>
+                <option value="5" @(existingReview != null && existingReview.Stars == 5 ? "selected" : "")>5 sao - Rất hài lòng</option>
+                <option value="4" @(existingReview != null && existingReview.Stars == 4 ? "selected" : "")>4 sao - Hài lòng</option>
+                <option value="3" @(existingReview != null && existingReview.Stars == 3 ? "selected" : "")>3 sao - Bình thường</option>
+                <option value="2" @(existingReview != null && existingReview.Stars == 2 ? "selected" : "")>2 sao - Chưa tốt</option>
+                <option value="1" @(existingReview != null && existingReview.Stars == 1 ? "selected" : "")>1 sao - Không hài lòng</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label style="font-weight:700;">Mô tả cảm nhận</label>
+            <textarea class="form-control" name="content" rows="5" maxlength="2000" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm" required>@(existingReview != null ? existingReview.Content : "")</textarea>
+        </div>
+
+        <div class="form-group">
+            <label style="font-weight:700;">Ảnh thực tế sản phẩm (tùy chọn)</label>
+            <input type="file" class="form-control" name="imageFile" accept="image/*" />
+            <span class="help-block">Hỗ trợ định dạng .jpg, .jpeg, .png, .webp, .gif (tối đa 5MB).</span>
+            @if (existingReview != null && !string.IsNullOrWhiteSpace(existingReview.ImageUrl))
+            {
+                <div style="margin-top:10px;">
+                    <span style="display:block;color:#666;margin-bottom:6px;">Ảnh hiện tại:</span>
+                    <img src="@Url.Content(existingReview.ImageUrl)" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #eee;" />
+                </div>
+            }
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <a href="@Url.Action("ChiTietDonHang", "Home", new { id = don.MaDonDat })" class="btn btn-default">Quay lại</a>
+            <button type="submit" class="btn btn-warning" style="font-weight:700;">@(existingReview != null ? "Lưu cập nhật" : "Gửi đánh giá")</button>
+        </div>
+    }
+</div>

@@ -1,0 +1,130 @@
+﻿@model WebBanDoTheThao.Models.Voucher
+@{
+    ViewBag.Title = "Sua voucher";
+    Layout = "~/Views/Layout/AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <h2>Sua voucher</h2>
+        <hr />
+
+        @using (Html.BeginForm("VoucherEdit", "Admin", new { id = Model.Id }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            @Html.HiddenFor(m => m.Id)
+            @Html.HiddenFor(m => m.CreatedAt)
+            @Html.HiddenFor(m => m.UpdatedAt)
+
+            <div class="form-group">
+                <label>Ma voucher</label>
+                @Html.TextBoxFor(m => m.Code, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.Code, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Ten voucher</label>
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Mo ta</label>
+                @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 3 })
+            </div>
+
+            <div class="form-group">
+                <label>Loai voucher</label>
+                <select class="form-control" name="VoucherCategory" id="VoucherCategory">
+                    <option value="Order" @(Model.VoucherCategory == "Order" ? "selected" : "")>Giam don hang</option>
+                    <option value="Shipping" @(Model.VoucherCategory == "Shipping" ? "selected" : "")>Giam phi ship</option>
+                </select>
+                @Html.ValidationMessageFor(m => m.VoucherCategory, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Hinh thuc su dung</label>
+                <select class="form-control" name="EntryMode" id="EntryMode">
+                    <option value="Both" @(Model.EntryMode == "Both" ? "selected" : "")>Nhap tay va co san</option>
+                    <option value="Manual" @(Model.EntryMode == "Manual" ? "selected" : "")>Chi nhap tay</option>
+                    <option value="Selectable" @(Model.EntryMode == "Selectable" ? "selected" : "")>Chi hien thi co san</option>
+                </select>
+                @Html.ValidationMessageFor(m => m.EntryMode, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Hinh anh voucher</label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div style="margin-top:8px;">
+                        <img src="@Url.Content(Model.ImageUrl)" alt="voucher" style="max-width:160px;border:1px solid #ddd;padding:4px;border-radius:6px;" />
+                    </div>
+                }
+            </div>
+
+            <div class="form-group">
+                <label>So lan dung toi da moi tai khoan</label>
+                @Html.TextBoxFor(m => m.MaxUsesPerAccount, new { @class = "form-control", type = "number", min = "0", step = "1", placeholder = "0 = khong gioi han" })
+                @Html.ValidationMessageFor(m => m.MaxUsesPerAccount, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Tong so lan dung toi da</label>
+                @Html.TextBoxFor(m => m.MaxUsesTotal, new { @class = "form-control", type = "number", min = "0", step = "1", placeholder = "0 = khong gioi han" })
+                @Html.ValidationMessageFor(m => m.MaxUsesTotal, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Kieu giam</label>
+                <select class="form-control" name="DiscountType" id="DiscountType">
+                    <option value="Percent" @(Model.DiscountType == "Percent" ? "selected" : "")>Phan tram (%)</option>
+                    <option value="Amount" @(Model.DiscountType == "Amount" ? "selected" : "")>So tien (VND)</option>
+                </select>
+                @Html.ValidationMessageFor(m => m.DiscountType, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Gia tri giam</label>
+                @Html.TextBoxFor(m => m.DiscountValue, new { @class = "form-control", type = "number", step = "0.01", min = "0" })
+                @Html.ValidationMessageFor(m => m.DiscountValue, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Ap dung cho don tu bao nhieu</label>
+                @Html.TextBoxFor(m => m.MinOrderValue, new { @class = "form-control", type = "number", step = "1000", min = "0" })
+                @Html.ValidationMessageFor(m => m.MinOrderValue, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Giam toi da (neu la %)</label>
+                @Html.TextBoxFor(m => m.MaxDiscountAmount, new { @class = "form-control", type = "number", step = "1000", min = "0" })
+                @Html.ValidationMessageFor(m => m.MaxDiscountAmount, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                <label>Ngay bat dau</label>
+                @Html.TextBoxFor(m => m.StartDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+            </div>
+
+            <div class="form-group">
+                <label>Han voucher</label>
+                @Html.TextBoxFor(m => m.ExpiryDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                @Html.ValidationMessageFor(m => m.ExpiryDate, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="checkbox">
+                <label>
+                    @Html.CheckBoxFor(m => m.IsActive)
+                    Dang kich hoat
+                </label>
+            </div>
+
+            <div style="margin-top:16px;">
+                <button type="submit" class="btn btn-primary">Cap nhat</button>
+                <a href="@Url.Action("Voucher", "Admin")" class="btn btn-default">Quay lai</a>
+            </div>
+        }
+    </div>
+</div>

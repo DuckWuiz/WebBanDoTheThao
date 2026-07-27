@@ -1,0 +1,193 @@
+﻿@model List<WebBanDoTheThao.Models.ct_dondat>
+@{
+    var don = ViewBag.Don as WebBanDoTheThao.Models.dondat;
+    var reviewedProductIds = ViewBag.ReviewedProductIds as HashSet<int> ?? new HashSet<int>();
+    var orderReviews = ViewBag.OrderReviews as List<WebBanDoTheThao.Models.OrderProductReview> ?? new List<WebBanDoTheThao.Models.OrderProductReview>();
+    var editableReviewIds = ViewBag.EditableReviewIds as HashSet<string> ?? new HashSet<string>();
+    var reviewEditWindowDays = ViewBag.OrderReviewEditWindowDays != null ? (int)ViewBag.OrderReviewEditWindowDays : 7;
+    var isDelivered = ViewBag.IsDelivered != null && (bool)ViewBag.IsDelivered;
+    ViewBag.Title = "Chi tiết đơn hàng";
+    Layout = "~/Views/Layout/ProductLayout.cshtml";
+}
+<div class="container mt-5">
+    <h2 class="mb-4 text-primary" style="font-weight:700;">Chi tiết đơn hàng #@don.MaDonDat</h2>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+@{
+    var cancelable = !isDelivered &&
+        !(don.TrangThai?.IndexOf("đã xác nhận", StringComparison.OrdinalIgnoreCase) >= 0) &&
+        !(don.TrangThai?.IndexOf("đang trên đường", StringComparison.OrdinalIgnoreCase) >= 0) &&
+        !(don.TrangThai?.IndexOf("đã giao", StringComparison.OrdinalIgnoreCase) >= 0);
+}
+<div class="mb-3"><b>Ngày đặt:</b> <span class="text-info">@(don.NgayDat.HasValue ? don.NgayDat.Value.ToString("dd/MM/yyyy HH:mm") : "")</span></div>
+<div class="mb-3"><b>Trạng thái:</b> <span class="badge badge-info" style="font-size:1em;">@don.TrangThai</span>
+    @if (cancelable) {
+        using (Html.BeginForm("HuyDonHang", "Home", FormMethod.Post, new { @class = "d-inline" })) {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="orderId" value="@don.MaDonDat" />
+            <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Bạn có chắc muốn hủy đơn này?');">Hủy đơn</button>
+        }
+    }
+</div>
+<div class="mb-4"><b>Nơi giao:</b> <span class="text-success">@don.NoiGiao</span></div>
+
+    @if (don.PhuongThucThanhToan != null && don.PhuongThucThanhToan.Contains("VietQR") && don.TrangThai.Contains("Chờ thanh toán"))
+    {
+        <div class="panel panel-default" style="border-radius:12px; border:1px solid #fed7aa; background:#fff7ed; margin-bottom:18px; overflow:hidden; box-shadow:0 4px 12px rgba(251,146,60,0.08);">
+            <div class="panel-heading" style="background:#ffedd5; border-bottom:1px solid #fed7aa; padding:12px 18px; font-weight:700; color:#c2410c; display:flex; align-items:center; gap:8px;">
+                <i class="fa fa-qrcode" style="font-size:1.2em;"></i> Hướng dẫn thanh toán qua VietQR
+            </div>
+            <div class="panel-body" style="padding:18px; display:flex; gap:20px; flex-wrap:wrap; align-items:center; justify-content:center;">
+                <!-- QR Code Image -->
+                <div style="background:#fff; border-radius:10px; padding:12px; border:1px solid #ffedd5; box-shadow:0 4px 10px rgba(0,0,0,0.03);">
+                    <img src="https://img.vietqr.io/image/sacombank-070133207722-compact.png?amount=@ViewBag.FinalAmount&addInfo=PAY%20@don.MaDonDat&accountName=TRAN%20DUC%20QUI" 
+                         alt="VietQR Code" style="width:180px; height:180px; object-fit:contain;" />
+                </div>
+                
+                <!-- Bank account details -->
+                <div style="flex:1; min-width:280px; font-size:14px; line-height:1.6; text-align:left;">
+                    <div style="font-weight:700; color:#ea580c; margin-bottom:8px; font-size:15px;">Thông tin chuyển khoản:</div>
+                    <table style="width:100%; max-width:380px; border-collapse:collapse;">
+                        <tr style="border-bottom:1px solid #ffedd5;">
+                            <td style="color:#64748b; padding:6px 0; width:120px;">Ngân hàng:</td>
+                            <td style="font-weight:600; color:#0f172a; padding:6px 0;">Sacombank</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #ffedd5;">
+                            <td style="color:#64748b; padding:6px 0;">Số tài khoản:</td>
+                            <td style="font-weight:700; color:#0f172a; padding:6px 0; cursor:pointer;" onclick="navigator.clipboard.writeText('070133207722'); alert('Đã sao chép số tài khoản!');" title="Click để sao chép">
+                                070133207722 <i class="fa fa-copy" style="font-size:11px; color:#3b82f6; margin-left:4px;"></i>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #ffedd5;">
+                            <td style="color:#64748b; padding:6px 0;">Chủ tài khoản:</td>
+                            <td style="font-weight:600; color:#0f172a; padding:6px 0;"> KS SPORT </td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #ffedd5;">
+                            <td style="color:#64748b; padding:6px 0;">Số tiền:</td>
+                            <td style="font-weight:700; color:#b91c1c; padding:6px 0; font-size:15px;">@string.Format("{0:#,##0} đ", ViewBag.FinalAmount)</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#64748b; padding:6px 0;">Nội dung CK:</td>
+                            <td style="font-weight:700; color:#1e3a8a; padding:6px 0; cursor:pointer;" onclick="navigator.clipboard.writeText('PAY @don.MaDonDat'); alert('Đã sao chép nội dung!');" title="Click để sao chép">
+                                PAY @don.MaDonDat <i class="fa fa-copy" style="font-size:11px; color:#3b82f6; margin-left:4px;"></i>
+                            </td>
+                        </tr>
+                    </table>
+                    <div style="margin-top:10px; font-size:12px; color:#c2410c; font-style:italic;">
+                        * Vui lòng chuyển khoản đúng số tiền và nội dung chuyển khoản ở trên. Đơn hàng sẽ được tự động xác nhận sau khi hệ thống nhận được thanh toán.
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (don.PhuongThucThanhToan != null && don.PhuongThucThanhToan.Contains("VNPay") && don.TrangThai.Contains("Chờ thanh toán VNPay"))
+    {
+        <div class="panel panel-default" style="border-radius:12px; border:1px solid #fee2e2; background:#fef2f2; margin-bottom:18px; overflow:hidden; box-shadow:0 4px 12px rgba(239,68,68,0.05);">
+            <div class="panel-body" style="padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; text-align:left;">
+                <div>
+                    <div style="font-weight:700; color:#991b1b; font-size:15px;">Đơn hàng đang chờ thanh toán qua VNPay</div>
+                    <div style="color:#6b7280; font-size:13px; margin-top:2px;">Vui lòng hoàn tất thanh toán để chúng tôi tiến hành chuẩn bị đơn hàng của bạn.</div>
+                </div>
+                <a href="@Url.Action("PayOrderVNPay", "Home", new { orderId = don.MaDonDat })" class="btn btn-danger" style="font-weight:700; padding:8px 20px; border-radius:8px; background:#dc2626; border:none; box-shadow:0 4px 12px rgba(220,38,38,0.2); color:white;">Thanh toán ngay qua VNPay</a>
+            </div>
+        </div>
+    }
+
+    <div class="panel panel-default" style="border-radius:10px;border:1px solid #dbeafe;background:#f8fbff;margin-bottom:18px;">
+        <div class="panel-body" style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+                <div style="font-weight:700;color:#1e3a8a;">Cần hỗ trợ về đơn hàng #@don.MaDonDat?</div>
+                <div style="color:#475569;font-size:13px;">Nhấn vào chat để hỏi tình trạng xử lý, giao hàng hoặc đổi trả cho đơn này.</div>
+            </div>
+            <a href="@Url.Action("Index", "Chat", new { orderId = don.MaDonDat })" target="_blank" class="btn btn-primary" style="font-weight:700;">Hỏi về đơn hàng này</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+    <table class="table table-hover table-bordered shadow-sm rounded" style="background:#fff;">
+        <thead class="thead-dark" style="background:#2b3a55;color:white;">
+            <tr>
+                <th class="text-center">Ảnh</th>
+                <th class="text-center">Sản phẩm</th>
+                <th class="text-center">Màu sắc</th>
+                <th class="text-center">Size</th>
+                <th class="text-center">Số lượng</th>
+                <th class="text-center">Đánh giá</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr style="transition:background 0.2s;">
+                <td class="text-center align-middle">
+                    @if (c.sanpham != null)
+                    {
+                        <img src="@Url.Content("~/Content/images/" + c.sanpham.HinhAnh1)" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:8px;box-shadow:0 2px 8px #eee;" />
+                    }
+                </td>
+                <td class="text-center align-middle">
+                    @if (c.sanpham != null)
+                    {
+                        <span style="font-weight:600;">@c.sanpham.TenSanPham</span>
+                    }
+                    else
+                    {
+                        @c.MaSanPham
+                    }
+                </td>
+                <td class="text-center align-middle">
+                    <span class="badge badge-light" style="font-size:1em;">@(c.SanPham_ChiTiet != null ? c.SanPham_ChiTiet.MauSac : "-")</span>
+                </td>
+                <td class="text-center align-middle">
+                    <span class="badge badge-light" style="font-size:1em;">@(c.SanPham_ChiTiet != null ? c.SanPham_ChiTiet.Size : "-")</span>
+                </td>
+                <td class="text-center align-middle">@c.SoLuong</td>
+                <td class="text-center align-middle">
+                    @if (!isDelivered)
+                    {
+                        <span class="label label-default">Chờ giao</span>
+                    }
+                    else if (reviewedProductIds.Contains(c.MaSanPham))
+                    {
+                        var review = orderReviews.FirstOrDefault(r => r.ProductId == c.MaSanPham);
+                        var canEdit = review != null && editableReviewIds.Contains(review.Id);
+                        <span class="label label-success">Đã đánh giá</span>
+                        if (review != null)
+                        {
+                            <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                                @if (canEdit)
+                                {
+                                    <a href="@Url.Action("SuaDanhGiaDonHang", "Home", new { orderId = don.MaDonDat, productId = c.MaSanPham })" class="btn btn-xs btn-info">Sửa</a>
+                                    using (Html.BeginForm("XoaDanhGiaDonHang", "Home", FormMethod.Post, new { style = "display:inline-block;" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="orderId" value="@don.MaDonDat" />
+                                        <input type="hidden" name="productId" value="@c.MaSanPham" />
+                                        <button type="submit" class="btn btn-xs btn-danger" onclick="return confirm('Bạn có chắc muốn xóa đánh giá này?');">Xóa</button>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size:12px;">Đã quá hạn @reviewEditWindowDays ngày để sửa/xóa</span>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("DanhGiaDonHang", "Home", new { orderId = don.MaDonDat, productId = c.MaSanPham })" class="btn btn-sm btn-warning">Đánh giá</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+</div> 

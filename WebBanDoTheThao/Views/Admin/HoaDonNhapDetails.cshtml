@@ -1,0 +1,84 @@
+﻿@model WebBanDoTheThao.Models.HoaDonNhap
+@{
+    ViewBag.Title = "Chi tiết hóa đơn nhập hàng";
+    if (Request.QueryString["pdf"] == "1")
+    {
+        Layout = null;
+    }
+    else
+    {
+        Layout = "~/Views/Layout/AdminLayout.cshtml";
+    }
+    var cts = ViewBag.ChiTiet as List<WebBanDoTheThao.Models.ChiTietHoaDonNhap>;
+}
+<div style="max-width:800px;margin:auto;background:#fff;padding:30px;">
+    <div style="text-align:center;">
+        <h4>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h4>
+        <p><b>Độc lập - Tự do - Hạnh phúc</b></p>
+        <hr style="width:200px; margin:10px auto;" />
+    </div>
+    <h3 style="text-align:center;">HÓA ĐƠN NHẬP HÀNG</h3>
+    <p><b>Mã hóa đơn:</b> @Model.Id</p>
+    <p><b>Ngày nhập:</b> @Model.NgayNhap.ToString("dd/MM/yyyy HH:mm")</p>
+    <p><b>Người nhập:</b> @Model.NguoiNhap</p>
+    <p><b>VAT:</b> @Model.VAT %</p>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Tên sản phẩm</th>
+                <th>Màu sắc</th>
+                <th>Size</th>
+                <th>Số lượng</th>
+                <th>Giá nhập</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+        @{ int stt = 1; decimal tong = 0; }
+        @foreach(var ct in cts)
+        {
+            <tr>
+                <td>@stt</td>
+                <td>@(ct.sanpham != null ? ct.sanpham.TenSanPham : "")</td>
+                <td>@ct.MauSac</td>
+                <td>@ct.Size</td>
+                <td>@ct.SoLuong</td>
+                <td>@String.Format("{0:#,##0}", ct.GiaNhap)</td>
+                <td>@String.Format("{0:#,##0}", ct.SoLuong * ct.GiaNhap)</td>
+            </tr>
+            stt++; tong += (decimal)(ct.SoLuong * ct.GiaNhap);
+        }
+        <tr>
+            <td colspan="6" class="text-right"><b>Tổng tiền hàng</b></td>
+            <td>@String.Format("{0:#,##0}", tong)</td>
+        </tr>
+        <tr>
+            <td colspan="6" class="text-right"><b>VAT (@(Model.VAT != null ? String.Format("{0:0.##}", Model.VAT) : "0") )%</b></td>
+            <td>@String.Format("{0:#,##0}", tong * (decimal)((Model.VAT ?? 0) / 100))</td>
+        </tr>
+        <tr>
+            <td colspan="6" class="text-right"><b>Tổng cộng</b></td>
+            <td>@(Model.TongTien != null ? String.Format("{0:#,##0}", Model.TongTien) : "")</td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="row" style="margin-top:40px;">
+        <div class="col-xs-4 text-center">
+            <b>Người lập phiếu</b><br /><br /><br />
+            <i>(Ký, ghi rõ họ tên)</i>
+        </div>
+        <div class="col-xs-4 text-center">
+            <b>Thủ kho</b><br /><br /><br />
+            <i>(Ký, ghi rõ họ tên)</i>
+        </div>
+        <div class="col-xs-4 text-center">
+            <b>Giám đốc</b><br /><br /><br />
+            <i>(Ký, ghi rõ họ tên)</i>
+        </div>
+    </div>
+    <div class="text-center" style="margin-top:30px;">
+        <a href="@Url.Action("PrintHoaDonNhap", "Admin", new { id = Model.Id })" class="btn btn-primary">In PDF</a>
+        <a href="@Url.Action("HoaDonNhapIndex", "Admin")" class="btn btn-default">Quay lại</a>
+    </div>
+</div> 
